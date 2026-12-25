@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le jeu de grammaire</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--bg:#fffdf7;--fg:#1f2540}
+body{margin:0;background:var(--bg);color:var(--fg);font:600 18px/1.45 Nunito,sans-serif;color-scheme:light}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:Fredoka,sans-serif;font-weight:600;text-align:center;line-height:1.2;margin:8px 0 18px}
+button{font:inherit;color:inherit;border:3px solid transparent;border-radius:18px;background:#fff;padding:14px 16px;min-height:52px;cursor:pointer;box-shadow:0 3px 0 rgba(31,37,64,.15)}
+button:focus-visible{outline:3px solid #1457a8;outline-offset:2px}
+button:disabled{cursor:default}
+.col{display:flex;flex-direction:column;gap:12px}
+.menu{display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:19px}
+.stars{color:#b06f00;font-size:22px;white-space:nowrap}
+.card{background:#fff;border-radius:22px;padding:20px 16px;text-align:center;font-size:22px;margin-bottom:14px;box-shadow:0 2px 10px rgba(31,37,64,.08)}
+.card small{display:block;font-size:16px;color:#55597a;margin-bottom:8px}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.sel{border-color:#1457a8;background:#cfe8ff}
+.ok{border-color:#245c12;background:#d5f2c8}
+.ko{border-color:#8a2a0c;background:#ffd9cc}
+.fb{border-radius:18px;padding:14px 16px;margin:14px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.next{background:#1f2540;color:#fff;width:100%}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// Choix : [question, bonne réponse, autres réponses, explication, consigne]
+const Q=(a,b,c,d,e)=>({q:a,a:b,o:c,x:d,c:e});
+const signe="Quel signe va à la place de __ ?";
+const GAMES=[
+{id:"signes",nom:"Les petits signes",col:"#cfe8ff",qs:[
+Q("Où vas-tu __","?",[".",",","…"],"C'est une question : point d'interrogation.",signe),
+Q("Au secours __","!",[".","?",":"],"On crie, c'est une émotion : point d'exclamation.",signe),
+Q("J'ai trois fruits __ une pomme, une poire et un kiwi.",":",[";","?","!"],"Les deux points annoncent une liste.",signe),
+Q("Le chat dort sur le lit __",".",["?",",",":"],"La phrase est finie et elle raconte : un point.",signe),
+Q("Un, deux, trois, quatre __","…",["?",",",":"],"La suite n'est pas finie : points de suspension.",signe),
+Q("J'achète du pain __ du lait et des œufs.",",",[".","?","!"],"La virgule sépare les éléments.",signe),
+Q("Quelle heure est-il __","?",["!",".",";"],"On pose une question.",signe),
+Q("Quel signe rapporte les paroles de quelqu'un ?","« »",["( )","*","…"],"Les guillemets entourent les paroles."),
+Q("Dans un dialogue, quel signe montre qu'une autre personne parle ?","Le tiret –",["La virgule ,","Le point-virgule ;","Les points …"],"On met un tiret à chaque changement de personne."),
+Q("Quelle coupure est plus forte que la virgule mais ne finit pas la phrase ?","Le point-virgule ;",["Le point .","Le tiret –","Les guillemets « »"],"Le point-virgule fait une grande pause."),
+Q("Par quoi commence une phrase ?","Une majuscule",["Une virgule","Un verbe","Un tiret"],"Majuscule au début, point à la fin."),
+Q("« Quelle belle rivière ! » Cette phrase est…","nominale",["verbale","complexe","interrogative"],"Il n'y a pas de verbe conjugué : phrase nominale."),
+Q("« La rivière coule. » Cette phrase est…","verbale",["nominale","exclamative","négative"],"Il y a un verbe conjugué : coule.")]},
+{id:"complexe",nom:"Simple ou complexe ?",col:"#d5f2c8",qs:[
+["Marc nage.",0,"nage"],["Le chien aboie parce qu'il a faim.",1,"aboie, a"],["Ma sœur mange une glace.",0,"mange"],
+["Le soleil brille, les oiseaux chantent.",1,"brille, chantent"],["Le petit chat noir de ma voisine dort.",0,"dort"],
+["Je mets un manteau car il fait froid.",1,"mets, fait"],["Le garçon que tu regardes joue au ballon.",1,"regardes, joue"],
+["Sous un grand saule se cache ma sœur.",0,"se cache"],["Lucas range sa chambre ; sa mère est contente.",1,"range, est"],
+["Demain, nous irons à la mer avec papi.",0,"irons"],["La fille qui chante est mon amie.",1,"chante, est"],
+["Il pleut, donc je reste à la maison.",1,"pleut, reste"],["Les enfants de la classe lisent un livre.",0,"lisent"],
+["Tu ris quand je fais le clown.",1,"ris, fais"]].map(([p,n,v])=>Q(p,n?"Complexe":"Simple",[n?"Simple":"Complexe"],(n?"2 verbes conjugués : ":"1 seul verbe conjugué : ")+v+".","Compte les verbes conjugués."))},
+{id:"types",nom:"Types et formes",col:"#ffd9cc",qs:[
+...[["Le chat se promène dans le jardin.",0],["Range ta chambre.",2],["Quelle heure est-il ?",1],["Aimes-tu les fraises ?",1],["Ferme la porte.",2],["Nous partons en vacances.",0],["Mets ton manteau.",2],["Où habites-tu ?",1],["Mon frère joue du piano.",0]]
+.map(([p,i])=>{const t=["Déclarative","Interrogative","Impérative"];return Q(p,t[i],t.filter((_,j)=>j!==i),["Elle raconte quelque chose.","Elle pose une question.","Elle donne un ordre ou un conseil."][i],"Quel est le TYPE de la phrase ?")}),
+...[["J'ai de la chance.",0],["Je n'ai pas de chance.",1],["Quelle chance j'ai !",2],["Il ne mange rien.",1],["Comme ce gâteau est bon !",2],["Elle aime la natation.",0],["Nous ne jouons jamais dehors.",1],["Que ce chien est drôle !",2]]
+.map(([p,i])=>{const t=["Affirmative","Négative","Exclamative"];return Q(p,t[i],t.filter((_,j)=>j!==i),["Elle dit « oui ».","Elle dit « non » avec ne… pas, rien ou jamais.","Elle montre une émotion forte, avec un mot exclamatif et « ! »."][i],"Quelle est la FORME de la phrase ?")})]},
+{id:"verbes",nom:"Le verbe",col:"#ffd6e4",qs:[
+...[["Lucas range sa chambre.",0],["Lucas est très ordonné.",1],["Tu sembles fatiguée.",1],["Le chien court vite.",0],["Ce gâteau paraît délicieux.",1],["Maman prépare le repas.",0],["Il devient grand.",1],["Les enfants chantent.",0],["Le ciel reste gris.",1],["Elle a l'air contente.",1],["Papa lave la voiture.",0]]
+.map(([p,i])=>Q(p,i?"Verbe d'état":"Verbe d'action",[i?"Verbe d'action":"Verbe d'état"],i?"Le verbe dit comment est le sujet.":"Le verbe dit ce que fait le sujet.","Action ou état ?")),
+Q("Comment s'appelle un verbe non conjugué ?","L'infinitif",["Le sujet","Le futur","Le pronom"],"Par exemple : manger, finir, prendre."),
+Q("Demain, je ___ une pomme.","mangerai",["mangeais","mange","manger"],"« Demain » : c'est le futur.","Choisis le bon verbe."),
+Q("Tu ___ une glace.","manges",["mange","mangent","manger"],"Avec « tu », le verbe prend un s.","Choisis le bon verbe."),
+Q("Elles ___ à la cantine.","mangent",["mange","manges","manger"],"Avec « elles », la terminaison est -ent.","Choisis le bon verbe.")]},
+{id:"sujet",nom:"Détective du sujet",col:"#c9f0ec",qs:[
+["Ma sœur mange une glace.","Ma sœur"],["Sous un saule se cache ma sœur.","ma sœur"],["La glace fond.","La glace"],
+["Elle pleure.","Elle"],["Se régaler est sa priorité.","Se régaler"],["Dans le jardin dorment deux chats.","deux chats"],
+["Le soir, mon papa lit une histoire.","mon papa"],["Au fond de la vallée coule une rivière.","une rivière"],
+["Ma voisine, avec son chien, se promène.","Ma voisine"],["Demain, nous irons à la piscine.","nous"],
+["Les oiseaux du parc chantent.","Les oiseaux du parc"],["Émilie pleure.","Émilie"],["Dans le ciel brille le soleil.","le soleil"]]
+.map(([p,s])=>({q:p,s:s,tap:true,c:"Touche tous les mots du sujet, puis valide.",x:"Qui est-ce qui (ou qu'est-ce qui) fait l'action ? Le sujet est « "+s+" »."}))}
+];
+
+const app=document.getElementById("app");
+let save={stars:{},miss:{}},run=null;
+try{const s=JSON.parse(localStorage.getItem("gram"));if(s&&s.stars&&s.miss)save=s}catch(e){}
+const store=()=>{try{localStorage.setItem("gram",JSON.stringify(save))}catch(e){}};
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,txt,cls,parent=app){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;parent.appendChild(e);return e}
+const bare=w=>w.replace(/[.,!?;]/g,"");
+const stars=n=>"★".repeat(n)+"☆".repeat(3-n);
+
+function menu(){
+  run=null;app.textContent="";
+  el("h1","Le jeu de grammaire");
+  const list=el("div",null,"col");
+  GAMES.forEach((g,i)=>{
+    const b=el("button",null,"menu",list);b.style.background=g.col;
+    el("span",g.nom,"",b);el("span",stars(save.stars[g.id]||0),"stars",b);
+    b.onclick=()=>start(i);
+  });
+}
+function start(i){
+  const g=GAMES[i],miss=save.miss[g.id]||[];
+  const old=mix(g.qs.filter(q=>miss.includes(q.q))).slice(0,6);
+  const rest=mix(g.qs.filter(q=>!old.includes(q))).slice(0,10-old.length);
+  run={g:i,ids:mix(old.concat(rest)).map(q=>g.qs.indexOf(q)),n:0,score:0,done:false};
+  ask();
+}
+function ask(){
+  const g=GAMES[run.g],q=g.qs[run.ids[run.n]];
+  run.done=false;app.textContent="";scrollTo(0,0);
+  const top=el("div",null,"top");
+  el("button","← Menu","",top).onclick=menu;
+  el("span",(run.n+1)+" / "+run.ids.length+"  ·  "+run.score+" juste(s)","",top);
+  el("h2",g.nom);
+  const card=el("div",null,"card");card.style.background=g.col;
+  if(q.c)el("small",q.c,"",card);
+  el("div",q.q,"",card);
+  if(q.tap){
+    const box=el("div",null,"words"),words=q.q.split(" ");
+    const btns=words.map(w=>{const b=el("button",bare(w),"",box);b.setAttribute("aria-pressed","false");
+      b.onclick=()=>b.setAttribute("aria-pressed",b.classList.toggle("sel"));return b});
+    const go=el("button","Valider","next");
+    go.onclick=()=>{
+      if(!btns.some(b=>b.classList.contains("sel")))return;
+      const target=q.s.split(" "),all=words.map(bare);
+      const from=all.findIndex((_,i)=>target.every((t,k)=>all[i+k]===t));
+      let good=true;
+      btns.forEach((b,i)=>{const must=i>=from&&i<from+target.length,sel=b.classList.contains("sel");
+        if(must!==sel)good=false;b.disabled=true;b.classList.remove("sel");
+        if(must)b.classList.add("ok");else if(sel)b.classList.add("ko")});
+      go.remove();answer(q,good);
+    };
+  }else{
+    const list=el("div",null,"col");
+    const opts=q.o.length>1?mix([q.a,...q.o]):[q.a,...q.o].sort().reverse();
+    opts.forEach(o=>{const b=el("button",o,"",list);
+      b.onclick=()=>{
+        [...list.children].forEach(c=>{c.disabled=true;if(c.textContent===q.a)c.classList.add("ok")});
+        if(o!==q.a)b.classList.add("ko");
+        answer(q,o===q.a);
+      };
+    });
+  }
+}
+function answer(q,good){
+  const id=GAMES[run.g].id,miss=new Set(save.miss[id]||[]);
+  good?miss.delete(q.q):miss.add(q.q);save.miss[id]=[...miss];store();
+  if(good)run.score++;run.done=true;
+  const fb=el("div",null,"fb "+(good?"ok":"ko"));fb.setAttribute("role","status");
+  el("strong",good?"Bravo ! ":"Presque ! ","",fb);el("span",q.x,"",fb);
+  const next=el("button",run.n+1<run.ids.length?"Suivant →":"Voir mes étoiles","next");
+  next.onclick=()=>{run.n++;run.n<run.ids.length?ask():end()};
+  next.scrollIntoView({block:"nearest"});
+}
+function end(){
+  const g=GAMES[run.g],s=run.score,t=run.ids.length,n=s===t?3:s>=t*.8?2:s>=t*.5?1:0,i=run.g;
+  save.stars[g.id]=Math.max(n,save.stars[g.id]||0);store();run=null;app.textContent="";
+  el("h1",n===3?"Sans faute !":n===2?"Très bien !":n===1?"Ça vient !":"On recommence ?");
+  const card=el("div",null,"card");card.style.background=g.col;
+  el("div",stars(n),"stars",card).style.fontSize="56px";
+  el("div",s+" bonnes réponses sur "+t,"",card);
+  const list=el("div",null,"col");
+  el("button","Rejouer (les erreurs reviennent)","next",list).onclick=()=>start(i);
+  el("button","Choisir un autre jeu","",list).onclick=menu;
+}
+menu();
+</script>
+</body>
+</html>
