@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le château fort</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.onglets{display:flex;gap:8px;margin-bottom:12px}.onglets button{flex:1;padding:10px 6px}
+.onglets .sel{background:#1f2540;color:#fff}
+.info{min-height:84px}
+#chateau [data-p]{cursor:pointer}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main>
+<a class="lien" href="index.html">← Accueil</a>
+<h1>Le château fort</h1>
+<div class="onglets"><button data-m="explorer">J'explore</button><button data-m="trouve">Trouve-le</button><button data-m="role">À quoi ça sert ?</button></div>
+<div class="card centre info" id="info" role="status"></div>
+<svg id="chateau" viewBox="0 0 400 362" style="width:100%;height:auto;touch-action:manipulation" role="group" aria-label="Château fort à toucher">
+<ellipse data-p="douves" cx="200" cy="255" rx="198" ry="104" fill="#6fb0e6" stroke="#1f2540" stroke-width="1.5"/>
+<ellipse cx="200" cy="238" rx="172" ry="86" fill="#9bc77a"/>
+<rect data-p="cour" x="58" y="172" width="284" height="92" fill="#ead9a8"/>
+<g data-p="remparts" fill="#cdbfa3" stroke="#1f2540" stroke-width="1.5"><rect x="62" y="134" width="276" height="42"/><rect x="50" y="170" width="14" height="96"/><rect x="336" y="170" width="14" height="96"/></g>
+<g data-p="chemin" fill="#b98d55" stroke="#1f2540" stroke-width="1.5"><rect x="70.0" y="104" width="9.6" height="10"/><rect x="89.3" y="104" width="9.6" height="10"/><rect x="108.5" y="104" width="9.6" height="10"/><rect x="127.8" y="104" width="9.6" height="10"/><rect x="147.0" y="104" width="9.6" height="10"/><rect x="166.3" y="104" width="9.6" height="10"/><rect x="185.6" y="104" width="9.6" height="10"/><rect x="204.8" y="104" width="9.6" height="10"/><rect x="224.1" y="104" width="9.6" height="10"/><rect x="243.3" y="104" width="9.6" height="10"/><rect x="262.6" y="104" width="9.6" height="10"/><rect x="281.9" y="104" width="9.6" height="10"/><rect x="301.1" y="104" width="9.6" height="10"/><rect x="320.4" y="104" width="9.6" height="10"/><rect x="68" y="112" width="264" height="24"/><path d="M76 124h248" stroke="#fffdf7" stroke-dasharray="7 7" stroke-width="3"/></g>
+<g data-p="donjon" fill="#d9cdb4" stroke="#1f2540" stroke-width="1.5"><rect x="162.0" y="53" width="10.9" height="10"/><rect x="183.7" y="53" width="10.9" height="10"/><rect x="205.4" y="53" width="10.9" height="10"/><rect x="227.1" y="53" width="10.9" height="10"/><rect x="162" y="61" width="76" height="120"/><path d="M200 53V16l30 10-30 10" fill="#c22650"/><rect x="180" y="82" width="10" height="20" fill="#1f2540"/><rect x="210" y="82" width="10" height="20" fill="#1f2540"/><path d="M188 181v-22a12 12 0 0 1 24 0v22Z" fill="#5a3a22"/></g>
+<g data-p="chapelle" stroke="#1f2540" stroke-width="1.5"><rect x="80" y="207" width="70" height="44" fill="#f3ead6"/><path d="M74 208L115 180L156 208Z" fill="#47238a"/><path d="M115 180v-18M108 168h14" fill="none" stroke-width="3"/><path d="M106 251v-18a9 9 0 0 1 18 0v18Z" fill="#5a3a22"/></g>
+<g data-p="tour" fill="#e2d8c4" stroke="#1f2540" stroke-width="1.5"><rect x="40" y="98" width="34" height="92"/><path d="M35 98L57.0 60L79 98Z" fill="#8a2a0c"/><rect x="53.0" y="120" width="8" height="16" fill="#1f2540"/></g><g data-p="tour" fill="#e2d8c4" stroke="#1f2540" stroke-width="1.5"><rect x="326" y="98" width="34" height="92"/><path d="M321 98L343.0 60L365 98Z" fill="#8a2a0c"/><rect x="339.0" y="120" width="8" height="16" fill="#1f2540"/></g>
+<g data-p="remparts" fill="#cdbfa3" stroke="#1f2540" stroke-width="1.5"><rect x="66.0" y="255" width="11.1" height="10"/><rect x="88.2" y="255" width="11.1" height="10"/><rect x="110.4" y="255" width="11.1" height="10"/><rect x="132.7" y="255" width="11.1" height="10"/><rect x="154.9" y="255" width="11.1" height="10"/><rect x="234.0" y="255" width="11.1" height="10"/><rect x="256.2" y="255" width="11.1" height="10"/><rect x="278.4" y="255" width="11.1" height="10"/><rect x="300.7" y="255" width="11.1" height="10"/><rect x="322.9" y="255" width="11.1" height="10"/><rect x="66" y="263" width="102" height="60"/><rect x="232" y="263" width="102" height="60"/></g>
+<g data-p="tour" fill="#e2d8c4" stroke="#1f2540" stroke-width="1.5"><rect x="28" y="214" width="40" height="112"/><path d="M23 214L48.0 176L73 214Z" fill="#8a2a0c"/><rect x="44.0" y="236" width="8" height="16" fill="#1f2540"/></g><g data-p="tour" fill="#e2d8c4" stroke="#1f2540" stroke-width="1.5"><rect x="332" y="214" width="40" height="112"/><path d="M327 214L352.0 176L377 214Z" fill="#8a2a0c"/><rect x="348.0" y="236" width="8" height="16" fill="#1f2540"/></g>
+<g stroke="#1f2540" stroke-width="1.5"><rect x="164" y="236" width="72" height="87" fill="#d9cdb4"/>
+<path data-p="entree" d="M172 323v-49a28 28 0 0 1 56 0v49Z" fill="#3b2614"/>
+<g data-p="herse"><path d="M172 290v-16a28 28 0 0 1 56 0v16Z" fill="#8d93a3"/><path d="M180 254v36M190 248v42M200 246v44M210 248v42M220 254v36M173 270h54M172 282h56" stroke="#1f2540" stroke-width="3" fill="none"/></g></g>
+<g data-p="pontlevis" stroke="#1f2540" stroke-width="1.5"><path d="M172 323h56l14 37h-84Z" fill="#a9743f"/><path d="M169 332h62M166 341h68M162 350h76" fill="none"/></g>
+</svg>
+<div class="col" id="choix"></div>
+</main>
+<script src="suivi.js"></script>
+<script>
+let partie=null;
+const $=s=>document.querySelector(s);
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PARTS={
+donjon:["le donjon","La plus haute tour du château."],
+tour:["une tour","Elle permet de voir loin et de défendre les murs."],
+remparts:["les remparts","Les hauts murs qui protègent le château."],
+chemin:["le chemin de ronde","Le passage en haut des murs, où marchent les gardes."],
+cour:["la cour","L'espace à l'intérieur des murs."],
+chapelle:["la chapelle","Une petite église."],
+douves:["les douves","Le fossé rempli d'eau autour du château."],
+pontlevis:["le pont-levis","Le pont qui se relève pour empêcher d'entrer."],
+herse:["la herse","La grille qui descend pour fermer l'entrée."],
+entree:["l'entrée","La porte du château."]};
+const F=["Protection","Vie","Puissance"];
+const ROLES=[
+["Les remparts arrêtent les ennemis.",0],["Le fossé empêche d'approcher.",0],["Le pont-levis se relève en cas d'attaque.",0],
+["Le seigneur dort ici avec sa famille.",1],["Les chevaux sont à l'écurie.",1],["On garde les provisions dans les réserves.",1],["Des serviteurs et des artisans y travaillent.",1],
+["Le château est construit en hauteur.",2],["On le voit de très loin.",2],["Il montre que le seigneur commande la seigneurie.",2]];
+let mode="explorer",file=[],n=0,score=0,total=0,bloque=false;
+const svg=$("#chateau"),info=$("#info"),choix=$("#choix");
+const nom=k=>PARTS[k][0];
+const Maj=s=>s[0].toUpperCase()+s.slice(1);
+function allume(k,cls){svg.querySelectorAll('[data-p="'+k+'"]').forEach(e=>e.style.filter=cls==="ok"?"drop-shadow(0 0 5px #1a8f00) brightness(1.15)":cls==="ko"?"drop-shadow(0 0 5px #d11) brightness(.9)":cls?"drop-shadow(0 0 6px #ffb000) brightness(1.15)":"")}
+const eteint=()=>Object.keys(PARTS).forEach(k=>allume(k,""));
+function bouton(txt,f){const b=document.createElement("button");b.textContent=txt;b.onclick=()=>f(b);choix.appendChild(b);return b}
+function lance(m){
+  mode=m;n=0;score=0;bloque=false;eteint();choix.textContent="";
+  document.querySelectorAll(".onglets button").forEach(b=>b.classList.toggle("sel",b.dataset.m===m));
+  svg.style.display=m==="role"?"none":"";
+  if(m==="explorer"){info.textContent="Touche le château pour découvrir ses parties.";return}
+  file=m==="trouve"?mix(Object.keys(PARTS)):mix(ROLES);total=file.length;partie=Suivi.debut("Le château fort · "+(m==="trouve"?"Trouve-le":"À quoi ça sert ?"),total);question();
+}
+function question(){
+  eteint();choix.textContent="";bloque=false;
+  if(n>=total){info.textContent="Fini ! "+score+" sur "+total+" "+"★".repeat(score===total?3:score>=8?2:score>=5?1:0);bouton("Rejouer",()=>lance(mode));return}
+  if(mode==="trouve"){info.textContent=(n+1)+" / "+total+" — Touche "+nom(file[n])+" !";return}
+  info.textContent=(n+1)+" / "+total+" — "+file[n][0]+" C'est quelle fonction ?";
+  F.forEach((f,i)=>bouton(f,b=>{
+    if(bloque)return;bloque=true;const juste=file[n][1];
+    partie.note(i===juste,file[n][0],f);
+    if(i===juste){score++;b.classList.add("ok")}else{b.classList.add("ko");choix.children[juste].classList.add("ok")}
+    suite();
+  }));
+}
+function suite(){const b=bouton("Suivant →",()=>{n++;question()});b.classList.add("next")}
+svg.addEventListener("click",e=>{
+  const g=e.target.closest("[data-p]");if(!g)return;const k=g.dataset.p;
+  if(mode==="explorer"){eteint();allume(k,"vu");info.textContent=Maj(nom(k))+" : "+PARTS[k][1];return}
+  if(mode!=="trouve"||bloque||n>=total)return;bloque=true;const juste=file[n];partie.note(k===juste,"Touche "+nom(juste),nom(k));
+  if(k===juste){score++;allume(k,"ok");info.textContent="Bravo ! "+PARTS[k][1]}
+  else{allume(k,"ko");allume(juste,"ok");info.textContent="Presque ! Ça, c'est "+nom(k)+". "+Maj(nom(juste))+" : en vert."}
+  suite();
+});
+document.querySelectorAll(".onglets button").forEach(b=>b.onclick=()=>lance(b.dataset.m));
+lance("explorer");
+</script>
+</body>
+</html>

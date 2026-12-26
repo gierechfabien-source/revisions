@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les mots invariables</title>
+<link rel="stylesheet" href="style.css">
+<style>.mots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.mots button{padding:8px 12px;min-height:44px}</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main id="app"></main>
+<script src="suivi.js"></script>
+<script src="outils.js"></script>
+<script>
+const G=[["afin de", "ailleurs", "ainsi", "alors", "après", "assez", "au-dessous", "au-dessus", "aujourd'hui", "auparavant", "auprès"], ["aussi", "aussitôt", "autant", "autour", "autrefois", "autrement", "avant", "avec", "beaucoup", "bien", "bientôt", "brusquement", "car"], ["ceci", "cela", "cependant", "certes", "chez", "comme", "comment", "d'abord", "d'habitude", "dans", "davantage", "debout"], ["dedans", "dehors", "déjà", "demain", "depuis", "dernièrement", "derrière", "dès lors", "dès que", "désormais", "dessous", "dessus"], ["devant", "donc", "dont", "dorénavant", "durant", "encore", "enfin", "ensemble", "ensuite", "entre", "envers", "exprès"], ["grâce à", "gré", "guère", "habituellement", "hélas", "hier", "hors", "ici", "jadis", "jamais", "là-bas", "le lendemain"], ["loin", "longtemps", "lorsque", "maintenant", "mais", "mal", "malgré", "mieux", "moins", "naguère", "néanmoins", "non"], ["oui", "par", "par-dessous", "par-dessus", "parce que", "parfois", "parmi", "partout", "pas", "pendant", "personne", "peu"], ["peut-être", "plus", "plusieurs", "plutôt", "pour", "pourquoi", "pourtant", "près", "presque", "progressivement", "puis", "quand"], ["quelquefois", "quoi", "quoique", "rapidement", "récemment", "sans", "sauf", "selon", "seulement", "sinon", "sitôt", "soudain"], ["sous", "souvent", "subitement", "sur", "surtout", "tant", "tant mieux", "tant pis", "tantôt", "tard", "tôt"], ["toujours", "tout", "tout à coup", "toutefois", "travers", "très", "trop", "vers", "vite", "voici", "voilà", "volontiers", "vraiment"]];
+const H={"au-dessous": "en bas", "au-dessus": "en haut", "dessous": "en bas", "dessus": "en haut", "par-dessous": "passer en bas", "par-dessus": "sauter en haut", "car": "car il pleut", "sans": "sans sucre", "mais": "petit, mais costaud", "près": "près de moi", "auprès": "auprès de moi", "vers": "vers la porte", "sur": "sur la table", "hors": "hors de l'eau", "peu": "un petit peu", "plutôt": "plutôt celui-ci", "tôt": "se lever tôt", "tant": "il a tant mangé", "quand": "quand tu veux", "dont": "le livre dont je parle", "donc": "je pense, donc je suis", "par": "passer par là", "pas": "je ne veux pas", "gré": "de bon gré", "tout": "tout le monde", "travers": "à travers la vitre", "non": "oui ou non", "mal": "j'ai mal", "puis": "et puis", "quoi": "tu fais quoi", "pour": "c'est pour toi", "bien": "c'est bien"};
+const C=["#e4f29a","#aee8dc","#aee8dc","#e4f29a","#e4f29a","#b9eaa0","#aee8dc","#e4f29a","#e4f29a","#aee8dc","#fff","#fff"];
+let run=null;
+const titre=k=>"Paquet "+(k+1)+" : "+G[k][0]+" → "+G[k][G[k].length-1];
+function menu(){
+  accueil("Les mots invariables");
+  el("div","Ils s'écrivent toujours pareil. On les apprend par cœur.","card centre");
+  const col=el("div",null,"col");
+  G.forEach((g,k)=>{const b=el("button",titre(k),"",col);b.style.background=C[k];b.onclick=()=>paquet(k)});
+}
+function paquet(k){
+  tete(menu,"Paquet "+(k+1));el("h2",G[k][0]+" → "+G[k][G[k].length-1]);
+  el("div","J'apprends : touche un mot pour l'entendre.","card centre");
+  const z=el("div",null,"card mots");z.style.background=C[k];
+  G[k].forEach(m=>el("button",m,"",z).onclick=()=>dire([m,H[m]],"fr-FR"));
+  const col=el("div",null,"col");
+  el("button","👀 Cache et écris","next",col).onclick=()=>lance(k,"cache");
+  el("button","🔊 Dictée","next",col).onclick=()=>lance(k,"dictee");
+}
+function lance(k,mode){
+  run={k,mode,mots:mix(G[k]),n:0,score:0};
+  run.p=Suivi.debut("Invariables · paquet "+(k+1)+" · "+(mode==="cache"?"cache et écris":"dictée"),run.mots.length);
+  question();
+}
+function question(){
+  const m=run.mots[run.n];let vu=false,minuteur=0;
+  tete(()=>paquet(run.k),(run.n+1)+" / "+run.mots.length);
+  const c=el("div",null,"card centre");c.style.background=C[run.k];
+  const a=el("div","","gros",c);
+  const montre=()=>{clearTimeout(minuteur);a.textContent=m;i.style.visibility="hidden";minuteur=setTimeout(()=>{a.textContent="•••";i.style.visibility="";i.focus()},2500)};
+  if(run.mode==="cache")el("small","Regarde bien, il va se cacher.","",c);
+  else{el("small","Écoute, puis écris.","",c);el("button","🔊 Écouter","next",c).onclick=()=>dire([m,H[m],m],"fr-FR");
+    el("button","Je n'entends pas : montre-le","",c).onclick=()=>{vu=true;montre()}}
+  const i=champ("Écris le mot");const ok=el("button","Valider","next");
+  const valider=()=>{
+    if(i.disabled||!i.value.trim())return;
+    const juste=norme(i.value)===norme(m),bon=juste&&!vu;
+    if(bon)run.score++;run.p.note(bon,m,vu?"(mot montré)":i.value.trim());
+    clearTimeout(minuteur);i.disabled=true;ok.remove();i.className="champ "+(juste?"ok":"ko");a.textContent=m;
+    retourJuste(juste,juste?(vu?"Bien copié !":""):"Le mot s'écrit : "+m,run.n+1>=run.mots.length,
+      ()=>{run.n++;run.n<run.mots.length?question():bilanFin(run.score,run.mots.length,()=>lance(run.k,run.mode),menu)});
+  };
+  ok.onclick=valider;i.onkeydown=e=>{if(e.key==="Enter")valider()};
+  if(run.mode==="cache")montre();else dire([m,H[m],m],"fr-FR");
+}
+menu();
+</script>
+</body>
+</html>

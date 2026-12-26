@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La frise du temps</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.onglets{display:flex;gap:8px;margin-bottom:12px}.onglets button{flex:1;padding:10px 6px}
+.onglets .sel{background:#1f2540;color:#fff}
+.info{min-height:84px}
+.ligne{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}.date{width:92px;border-right:5px solid #1f2540;padding-right:8px;text-align:right;font-size:22px}.date span{display:block;font-size:13px;color:#55597a}.ligne button{flex:1;min-height:66px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main>
+<a class="lien" href="index.html">← Accueil</a>
+<h1>La frise du temps</h1>
+<div class="onglets"><button data-m="explorer">J'explore</button><button data-m="place">Place-le</button></div>
+<div class="card centre info" id="info" role="status"></div>
+<div id="frise"></div>
+<div id="apres"></div>
+</main>
+<script src="suivi.js"></script>
+<script>
+let partie=null;
+const $=s=>document.querySelector(s);
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BLOCS=[
+{d:"476",s:"Ve siècle",c:"#ffd9cc",t:"Mérovingiens",r:"Clovis",x:"476 : début du Moyen Âge. Clovis, roi des Francs, est un Mérovingien."},
+{d:"751",s:"VIIIe siècle",c:"#d5f2c8",t:"Carolingiens",r:"Charlemagne (empereur en 800)",x:"Les Carolingiens commencent en 751. Charlemagne devient empereur en 800."},
+{d:"987",s:"Xe siècle",c:"#cfe8ff",t:"Capétiens",r:"Hugues Capet",x:"987 : Hugues Capet devient roi. La monarchie devient stable."},
+{d:"1328",s:"XIVe siècle",c:"#e8dcff",t:"Valois",r:"Guerre de Cent Ans",x:"Les Valois arrivent en 1328. La guerre de Cent Ans dure aux XIVe et XVe siècles."},
+{d:"1492",s:"XVe siècle",c:"#ffe9a8",t:"Fin du Moyen Âge",r:"",x:"1492 : le Moyen Âge est terminé. Les Valois continuent jusqu'en 1589."}];
+const QS=[["Clovis",0],["les Mérovingiens",0],["Charlemagne",1],["les Carolingiens",1],["l'an 800",1],["Hugues Capet",2],["les Capétiens",2],["les Valois",3],["la guerre de Cent Ans",3],["la fin du Moyen Âge",4]];
+let mode="explorer",file=[],n=0,score=0,bloque=false;
+const info=$("#info"),frise=$("#frise"),apres=$("#apres");
+function bouton(txt,f){const b=document.createElement("button");b.textContent=txt;b.className="next";b.onclick=f;apres.appendChild(b)}
+function dessine(){
+  frise.textContent="";
+  BLOCS.forEach((b,i)=>{
+    const l=document.createElement("div");l.className="ligne";
+    const d=document.createElement("div");d.className="date";d.innerHTML="<b>"+b.d+"</b><span>"+b.s+"</span>";
+    const k=document.createElement("button");k.style.background=b.c;
+    k.innerHTML=mode==="explorer"?"👑 <b>"+b.t+"</b><br>"+b.r:"👑 ?";
+    k.onclick=()=>touche(i,k);
+    l.append(d,k);frise.appendChild(l);
+  });
+}
+function lance(m){
+  mode=m;n=0;score=0;file=mix(QS);partie=m==="place"?Suivi.debut("La frise du temps",file.length):null;
+  document.querySelectorAll(".onglets button").forEach(b=>b.classList.toggle("sel",b.dataset.m===m));
+  question();
+}
+function question(){
+  bloque=false;apres.textContent="";dessine();
+  if(mode==="explorer"){info.textContent="Touche une couleur pour découvrir l'histoire.";return}
+  if(n>=file.length){info.textContent="Fini ! "+score+" sur "+file.length+" "+"★".repeat(score===10?3:score>=8?2:score>=5?1:0);bouton("Rejouer",()=>lance("place"));return}
+  info.textContent=(n+1)+" / "+file.length+" — Où est "+file[n][0]+" ?";
+}
+function touche(i,k){
+  if(mode==="explorer"){info.textContent=BLOCS[i].x;return}
+  if(bloque||n>=file.length)return;bloque=true;const juste=file[n][1],cases=frise.querySelectorAll("button");
+  partie.note(i===juste,"Où est "+file[n][0]+" ?",BLOCS[i].t);
+  cases[juste].classList.add("ok");cases[juste].innerHTML="👑 <b>"+BLOCS[juste].t+"</b><br>"+BLOCS[juste].r;
+  if(i===juste){score++;info.textContent="Bravo ! "+BLOCS[juste].x}
+  else{k.classList.add("ko");info.textContent="Presque ! "+BLOCS[juste].x}
+  bouton("Suivant →",()=>{n++;question()});
+}
+document.querySelectorAll(".onglets button").forEach(b=>b.onclick=()=>lance(b.dataset.m));
+lance("explorer");
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jeux de grammaire</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main id="app"></main>
+<script>
+const TITRE="Jeux de grammaire",CLE="gram";
+// Choix : Q(question, bonne réponse, autres réponses, explication, consigne)
+const Q=(a,b,c,d,e)=>({q:a,a:b,o:c,x:d,c:e});
+const signe="Quel signe va à la place de __ ?";
+const GAMES=[
+{id:"signes",nom:"Les petits signes",col:"#cfe8ff",qs:[
+Q("Où vas-tu __","?",[".",",","…"],"C'est une question : point d'interrogation.",signe),
+Q("Au secours __","!",[".","?",":"],"On crie, c'est une émotion : point d'exclamation.",signe),
+Q("J'ai trois fruits __ une pomme, une poire et un kiwi.",":",[";","?","!"],"Les deux points annoncent une liste.",signe),
+Q("Le chat dort sur le lit __",".",["?",",",":"],"La phrase est finie et elle raconte : un point.",signe),
+Q("Un, deux, trois, quatre __","…",["?",",",":"],"La suite n'est pas finie : points de suspension.",signe),
+Q("J'achète du pain __ du lait et des œufs.",",",[".","?","!"],"La virgule sépare les éléments.",signe),
+Q("Quelle heure est-il __","?",["!",".",";"],"On pose une question.",signe),
+Q("Quel signe rapporte les paroles de quelqu'un ?","« »",["( )","*","…"],"Les guillemets entourent les paroles."),
+Q("Dans un dialogue, quel signe montre qu'une autre personne parle ?","Le tiret –",["La virgule ,","Le point-virgule ;","Les points …"],"On met un tiret à chaque changement de personne."),
+Q("Quelle coupure est plus forte que la virgule mais ne finit pas la phrase ?","Le point-virgule ;",["Le point .","Le tiret –","Les guillemets « »"],"Le point-virgule fait une grande pause."),
+Q("Par quoi commence une phrase ?","Une majuscule",["Une virgule","Un verbe","Un tiret"],"Majuscule au début, point à la fin."),
+Q("« Quelle belle rivière ! » Cette phrase est…","nominale",["verbale","complexe","interrogative"],"Il n'y a pas de verbe conjugué : phrase nominale."),
+Q("« La rivière coule. » Cette phrase est…","verbale",["nominale","exclamative","négative"],"Il y a un verbe conjugué : coule.")]},
+{id:"complexe",nom:"Simple ou complexe ?",col:"#d5f2c8",qs:[
+["Marc nage.",0,"nage"],["Le chien aboie parce qu'il a faim.",1,"aboie, a"],["Ma sœur mange une glace.",0,"mange"],
+["Le soleil brille, les oiseaux chantent.",1,"brille, chantent"],["Le petit chat noir de ma voisine dort.",0,"dort"],
+["Je mets un manteau car il fait froid.",1,"mets, fait"],["Le garçon que tu regardes joue au ballon.",1,"regardes, joue"],
+["Sous un grand saule se cache ma sœur.",0,"se cache"],["Lucas range sa chambre ; sa mère est contente.",1,"range, est"],
+["Demain, nous irons à la mer avec papi.",0,"irons"],["La fille qui chante est mon amie.",1,"chante, est"],
+["Il pleut, donc je reste à la maison.",1,"pleut, reste"],["Les enfants de la classe lisent un livre.",0,"lisent"],
+["Tu ris quand je fais le clown.",1,"ris, fais"]].map(([p,n,v])=>Q(p,n?"Complexe":"Simple",[n?"Simple":"Complexe"],(n?"2 verbes conjugués : ":"1 seul verbe conjugué : ")+v+".","Compte les verbes conjugués."))},
+{id:"types",nom:"Types et formes",col:"#ffd9cc",qs:[
+...[["Le chat se promène dans le jardin.",0],["Range ta chambre.",2],["Quelle heure est-il ?",1],["Aimes-tu les fraises ?",1],["Ferme la porte.",2],["Nous partons en vacances.",0],["Mets ton manteau.",2],["Où habites-tu ?",1],["Mon frère joue du piano.",0]]
+.map(([p,i])=>{const t=["Déclarative","Interrogative","Impérative"];return Q(p,t[i],t.filter((_,j)=>j!==i),["Elle raconte quelque chose.","Elle pose une question.","Elle donne un ordre ou un conseil."][i],"Quel est le TYPE de la phrase ?")}),
+...[["J'ai de la chance.",0],["Je n'ai pas de chance.",1],["Quelle chance j'ai !",2],["Il ne mange rien.",1],["Comme ce gâteau est bon !",2],["Elle aime la natation.",0],["Nous ne jouons jamais dehors.",1],["Que ce chien est drôle !",2]]
+.map(([p,i])=>{const t=["Affirmative","Négative","Exclamative"];return Q(p,t[i],t.filter((_,j)=>j!==i),["Elle dit « oui ».","Elle dit « non » avec ne… pas, rien ou jamais.","Elle montre une émotion forte, avec un mot exclamatif et « ! »."][i],"Quelle est la FORME de la phrase ?")})]},
+{id:"verbes",nom:"Le verbe",col:"#ffd6e4",qs:[
+...[["Lucas range sa chambre.",0],["Lucas est très ordonné.",1],["Tu sembles fatiguée.",1],["Le chien court vite.",0],["Ce gâteau paraît délicieux.",1],["Maman prépare le repas.",0],["Il devient grand.",1],["Les enfants chantent.",0],["Le ciel reste gris.",1],["Elle a l'air contente.",1],["Papa lave la voiture.",0]]
+.map(([p,i])=>Q(p,i?"Verbe d'état":"Verbe d'action",[i?"Verbe d'action":"Verbe d'état"],i?"Le verbe dit comment est le sujet.":"Le verbe dit ce que fait le sujet.","Action ou état ?")),
+Q("Comment s'appelle un verbe non conjugué ?","L'infinitif",["Le sujet","Le futur","Le pronom"],"Par exemple : manger, finir, prendre."),
+Q("Demain, je ___ une pomme.","mangerai",["mangeais","mange","manger"],"« Demain » : c'est le futur.","Choisis le bon verbe."),
+Q("Tu ___ une glace.","manges",["mange","mangent","manger"],"Avec « tu », le verbe prend un s.","Choisis le bon verbe."),
+Q("Elles ___ à la cantine.","mangent",["mange","manges","manger"],"Avec « elles », la terminaison est -ent.","Choisis le bon verbe.")]},
+{id:"sujet",nom:"Détective du sujet",col:"#c9f0ec",qs:[
+["Ma sœur mange une glace.","Ma sœur"],["Sous un saule se cache ma sœur.","ma sœur"],["La glace fond.","La glace"],
+["Elle pleure.","Elle"],["Se régaler est sa priorité.","Se régaler"],["Dans le jardin dorment deux chats.","deux chats"],
+["Le soir, mon papa lit une histoire.","mon papa"],["Au fond de la vallée coule une rivière.","une rivière"],
+["Ma voisine, avec son chien, se promène.","Ma voisine"],["Demain, nous irons à la piscine.","nous"],
+["Les oiseaux du parc chantent.","Les oiseaux du parc"],["Émilie pleure.","Émilie"],["Dans le ciel brille le soleil.","le soleil"]]
+.map(([p,s])=>({q:p,s:s,tap:true,c:"Touche tous les mots du sujet, puis valide.",x:"Qui est-ce qui (ou qu'est-ce qui) fait l'action ? Le sujet est « "+s+" »."}))}
+];
+</script>
+<script src="suivi.js"></script>
+<script src="moteur.js"></script>
+</body>
+</html>

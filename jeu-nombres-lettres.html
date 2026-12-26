@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Écris le nombre</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main id="app"></main>
+<script src="suivi.js"></script>
+<script src="outils.js"></script>
+<script src="francais-nombres.js"></script>
+<script>
+const NIV=["jusqu'à 100","jusqu'à 999","jusqu'à 9 999","jusqu'à 999 999"],MAX=[100,999,9999,999999];
+const PIEGES=[[80,21,71,96,82,70,91,61,17],[300,307,200,180,580,221,400,880],[5000,3201,2080,1300,8300,1001,4400],[80000,200000,300200,21000,500080,100100]];
+let run=null;
+function menu(){
+  accueil("Écris le nombre");
+  [["En lettres","lettres"],["En chiffres","chiffres"]].forEach(([t,m])=>{
+    el("h2",t);const g=el("div",null,"grille");
+    NIV.forEach((x,i)=>el("button",x,"",g).onclick=()=>lance(m,i));
+  });
+}
+function lance(mode,niv){
+  const q=new Set(mix(PIEGES[niv]).slice(0,5));
+  const min=[0,101,1000,10000][niv];
+  while(q.size<10)q.add(hasard(min,MAX[niv]));
+  run={mode,niv,q:mix([...q]),n:0,score:0};
+  run.p=Suivi.debut("Nombres en "+mode+" · "+NIV[niv],10);question();
+}
+function question(){
+  const n=run.q[run.n],lettres=run.mode==="lettres";tete(menu,(run.n+1)+" / 10");
+  const c=el("div",null,"card centre");
+  el("small",lettres?"Écris ce nombre en lettres.":"Écris ce nombre en chiffres.","",c);
+  el("div",lettres?espace(n):enLettres(n),lettres?"gros":"",c);
+  const i=champ("Ta réponse",!lettres);const ok=el("button","Valider","next");
+  const valider=()=>{
+    if(i.disabled||!i.value.trim())return;
+    const s=norme(i.value).replace(/ ?- ?/g,"-");
+    const juste=lettres?(s===enLettres(n)||s===enLettres(n,true)):s.replace(/ /g,"")===String(n);
+    if(juste)run.score++;run.p.note(juste,lettres?espace(n)+" en lettres":enLettres(n)+" en chiffres",i.value.trim());
+    i.disabled=true;ok.remove();i.className="champ "+(juste?"ok":"ko");
+    const texte=juste?"":lettres?erreurLettres(s,n)+" Réponse : "+enLettres(n):"Réponse : "+espace(n);
+    retourJuste(juste,texte,run.n>=9,()=>{run.n++;run.n<10?question():bilanFin(run.score,10,()=>lance(run.mode,run.niv),menu)});
+  };
+  ok.onclick=valider;i.onkeydown=e=>{if(e.key==="Enter")valider()};i.focus();
+}
+menu();
+</script>
+</body>
+</html>

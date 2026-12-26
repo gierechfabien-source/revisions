@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes dictées</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input{font:inherit;font-size:26px;width:100%;box-sizing:border-box;padding:14px;border:3px solid #1457a8;border-radius:18px;text-align:center;margin-bottom:12px}
+.mot{font-size:32px}.piege{color:#c22650;text-decoration:underline}
+.col button+button{margin:0}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main id="app"></main>
+<script src="suivi.js"></script>
+<script>
+// [mot, indice dit à voix haute] ; les crochets marquent le piège.
+const L={"1": [["un jou[eu]r", ""], ["une é[qu]ipe", ""], ["la m[ai]n", ""], ["une pla[c]e", ""], ["le te[rr]ain", ""], ["un cou[p]", ""], ["un si[ff]let", ""], ["un arbitre", ""], ["un ba[ll]on", ""], ["un mai[ll]ot", ""], ["un bu[t]", "marquer un but"], ["un gardie[n]", ""], ["un a[rr]êt", ""], ["rouge", ""], ["adverse", ""], ["premier", ""], ["prê[t]", "il est prêt"], ["se se[rr]er", ""], ["prendre", ""], ["co[mm]encer", ""], ["progre[ss]er", ""], ["se tenir", ""], ["e[t]", "toi et moi"], ["[à]", "je vais à l'école"], ["ver[s]", "il marche vers la porte"]], "2": [["le Mo[y]en Age", ""], ["un sei[gn]eur", ""], ["un chevalier", ""], ["la gu[e]rre", ""], ["le tem[ps]", ""], ["la pai[x]", "faire la paix"], ["un exer[c]ice", ""], ["un tourno[i]", ""], ["une lu[tt]e", ""], ["un [oi]seau", ""], ["une pro[ie]", ""], ["un fau[c]on", ""], ["violen[t]", ""], ["o[u]", "le chat ou le chien"], ["faire", ""], ["prati[qu]er", ""], ["aimer", ""], ["co[mm]e", ""], ["ave[c]", ""]], "3": [["un s[in]ge", ""], ["un go[ri]lle", ""], ["un gé[an]t", ""], ["un [h]urlement", ""], ["un tra[p]éziste", ""], ["un arbre", ""], ["un [au]tre", ""], ["gran[d]", ""], ["tran[qu]ille", ""], ["te[rr]ifiant", ""], ["être", ""], ["pou[ss]er", ""], ["se dépla[c]er", ""], ["sauter", ""], ["co[mm]ent", ""], ["parfoi[s]", ""], ["quel", "masculin singulier"], ["quel[s]", "masculin pluriel"], ["que[lle]", "féminin singulier"], ["que[lles]", "féminin pluriel"]], "4": [["le [gu]ide", ""], ["un genou", ""], ["des genou[x]", ""], ["une vo[û]te", ""], ["la t[ê]te", ""], ["une [ph]oto", ""], ["une p[ei]nture", ""], ["a[tt]ention", ""], ["ma[gn]ifique", ""], ["rupestre", ""], ["fragile", ""], ["plier", ""], ["être", ""], ["bai[ss]er", ""], ["observer", ""], ["tou[ch]er", ""], ["prendre", ""]], "5": [["un mi[ll]ier", ""], ["une a[nn]ée", ""], ["un [h]o[mm]e", ""], ["la me[r]", "la mer et les vagues"], ["le se[l]", ""], ["les gravier[s]", ""], ["un ingénieur", ""], ["un mo[y]en", ""], ["des matéri[aux]", ""], ["le fon[d]", "au fond de l'eau"], ["le ni[ck]el", ""], ["l'é[tain]", ""], ["le [ch]rome", ""], ["l'o[r]", "un bijou en or"], ["marin", ""], ["depui[s]", ""], ["prélever", ""], ["découvrir", ""], ["pouvoir", ""], ["extraire", ""], ["fournir", ""]], "6": [["la lumi[è]re", ""], ["le jou[r]", ""], ["la réalité", ""], ["un mélange", ""], ["une couleur", ""], ["un ar[c]-en-[ci]el", ""], ["blan[c]", ""], ["blan[che]", ""], ["composé", ""], ["composé[e]", "au féminin"], ["différen[t]", ""], ["différen[te]", "au féminin"], ["rouge", ""], ["orange", ""], ["jaune", ""], ["ver[t]", "la couleur verte"], ["bleu", ""], ["indigo", ""], ["viole[t]", ""], ["a[pp]ara[î]tre", ""], ["pouvoir", ""], ["vérifier", ""], ["tou[t] à fai[t]", ""], ["mai[s]", "petit, mais costaud"], ["se[p]t", "le chiffre sept"]], "7": [["la gri[s]aille", ""], ["la journé[e]", ""], ["une pre[ss]ion", ""], ["le su[d]", ""], ["un pa[y]s", ""], ["un aprè[s]-midi", ""], ["un nua[g]e", ""], ["la brume", ""], ["le sol[eil]", ""], ["le débu[t]", ""], ["présen[t]", ""], ["[h]au[t]", "le mur est haut"], ["matinal", ""], ["être", ""], ["remonter", ""], ["rester", ""], ["cha[ss]er", ""], ["dispara[î]tre", ""], ["bri[ll]er", ""], ["mai[s]", "petit, mais costaud"], ["[qu]an[d]", "quand tu veux"], ["e[n]", "en été"], ["dem[ain]", ""]], "8": [["le mi[li]eu", ""], ["une forê[t]", ""], ["une caverne", ""], ["une t[ê]te", ""], ["un pie[d]", ""], ["sombre", ""], ["[h]umide", ""], ["gri[s]", ""], ["grise", ""], ["poilu", ""], ["lai[d]", ""], ["énorme", ""], ["posé", ""], ["ridicule", ""], ["vivre", ""], ["être", ""], ["avoir", ""], ["emp[ê]cher", ""], ["pouvoir", ""], ["cou[r]ir", ""], ["[qu]itter", ""], ["directem[ent]", ""]], "9": [["une rivi[è]re", ""], ["une na[pp]e", ""], ["l'[h]o[mm]e", ""], ["une sta[t]ion", ""], ["une usine", ""], ["une étape", ""], ["un viru[s]", ""], ["un microbe", ""], ["[ph]réati[qu]e", ""], ["potable", ""], ["propre", ""], ["différen[t]", ""], ["fa[ll]oir", ""], ["construire", ""], ["perme[tt]re", ""], ["rendre", ""], ["conso[mm]er", ""], ["épurer", ""], ["éliminer", ""], ["a[f]in de", ""]], "10": [["un conif[è]re", ""], ["une ai[gu]i[ll]e", ""], ["un mél[è]ze", ""], ["l'auto[mn]e", ""], ["le printem[ps]", ""], ["l'été", ""], ["l'[h]iver", ""], ["une couleur", ""], ["l'or", "un bijou en or"], ["un arbre", ""], ["[au]tre", ""], ["seu[l]", ""], ["dou[x]", ""], ["dou[c]e", ""], ["mor[t]", "la feuille est morte"], ["garder", ""], ["devenir", ""], ["perdre", ""], ["alor[s] que", ""], ["pui[s]", "et puis"]], "11": [["ce jour-l[à]", ""], ["une [h]eure", ""], ["un co[rr]idor", ""], ["un e[sc]alier", ""], ["une a[dr]esse", ""], ["un lieu", "un endroit"], ["un bur[eau]", ""], ["se diriger", ""], ["se gli[ss]er", ""], ["être", ""], ["se fau[f]iler", ""], ["aprè[s]", ""], ["mal[gr]é", ""], ["peu", "un petit peu"]], "12": [["une ré[g]ion", ""], ["l'a[gr]iculture", ""], ["la te[ch]nique", ""], ["un pa[y]sage", ""], ["un cham[p]", "un champ de blé"], ["un b[â]timent", ""], ["ré[c]ent", ""], ["i[mm]ense", ""], ["différen[t]", ""], ["indu[st]rie[l]", ""], ["utiliser", ""], ["se moderniser", ""], ["présenter", ""], ["souv[ent]", ""]], "13": [["une lé[g]ende", ""], ["une [î]le", ""], ["un ro[y]aume", ""], ["l'[h]ospitalité", ""], ["un [h]éro[s]", ""], ["un dieu", ""], ["un cad[eau]", ""], ["un adi[eu]", ""], ["recevoir", ""], ["repartir", ""], ["o[ff]rir", ""], ["devoir", ""], ["jus[qu]'à", ""], ["favorable", ""]], "14": [["un endroi[t]", ""], ["une pi[s]te", ""], ["la co[nn]ai[ss]ance", ""], ["un étrang[er]", ""], ["un e[nn]emi", ""], ["différen[t]", ""], ["d'[h]abitude", ""], ["recon[n]a[î]tre", ""], ["sem[b]ler", ""], ["em[pr]unter", ""], ["devoir", ""], ["faire", ""], ["expli[qu]er", ""], ["demander", ""], ["être", ""], ["secou[r]ir", ""], ["s'égarer", ""], ["perdre", ""], ["fu[i]r", ""]]};
+const app=document.getElementById("app");
+let save={},run=null;
+try{save=JSON.parse(localStorage.getItem("dictee"))||{}}catch(e){}
+const store=()=>{try{localStorage.setItem("dictee",JSON.stringify(save))}catch(e){}};
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(tag,txt,cls,parent=app){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;parent.appendChild(e);return e}
+const net=m=>m.replace(/[\[\]]/g,"");
+const norme=s=>s.trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g," ").replace("moyen âge","moyen age");
+function dire(){
+  const [m,h]=run.mots[run.n];
+  if(!window.speechSynthesis){montre();return}
+  speechSynthesis.cancel();
+  [net(m),h,net(m)].filter(Boolean).forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.75;speechSynthesis.speak(u)});
+}
+function montre(){
+  run.vu=true;const a=document.getElementById("apercu");a.textContent=net(run.mots[run.n][0]);
+  setTimeout(()=>{a.textContent=""},3000);
+}
+function menu(){
+  run=null;app.textContent="";
+  el("a","← Accueil","lien").href="index.html";
+  el("h1","Mes dictées");
+  const g=el("div",null,"grille");
+  Object.keys(L).forEach(k=>{
+    const faux=(save[k]||[]).length;
+    el("button","Dictée "+k+(faux?" · "+faux+" à revoir":""),"",g).onclick=()=>lance(k);
+  });
+}
+function lance(k){
+  const faux=save[k]||[],tous=L[k];
+  const avant=mix(tous.filter(x=>faux.includes(x[0]+x[1])));
+  const reste=mix(tous.filter(x=>!avant.includes(x)));
+  run={k,mots:mix(avant.concat(reste).slice(0,10)),n:0,score:0};
+  run.p=Suivi.debut("Dictée "+k,run.mots.length);
+  question();
+}
+function question(){
+  app.textContent="";run.vu=false;
+  const top=el("div",null,"top");
+  el("button","← Menu","",top).onclick=menu;
+  el("span",(run.n+1)+" / "+run.mots.length,"",top);
+  el("h2","Dictée "+run.k);
+  const card=el("div",null,"card centre");
+  el("small","Écoute, puis écris. Avec « un » ou « une » si tu l'entends.","",card);
+  el("button","🔊 Écouter","next",card).onclick=dire;
+  el("div","","mot",card).id="apercu";
+  const i=el("input");i.id="saisie";i.autocomplete="off";i.spellcheck=false;
+  i.setAttribute("autocorrect","off");i.setAttribute("autocapitalize","off");i.setAttribute("aria-label","Écris le mot");
+  const col=el("div",null,"col");
+  const ok=el("button","Valider","next",col);
+  const aide=el("button","Je n'entends pas : montre-le 3 secondes","",col);
+  aide.onclick=montre;
+  const valider=()=>{
+    if(!i.value.trim())return;
+    const [m,h]=run.mots[run.n],juste=norme(i.value)===norme(net(m));
+    const bon=juste&&!run.vu,cle=m+h,faux=new Set(save[run.k]||[]);
+    bon?faux.delete(cle):faux.add(cle);save[run.k]=[...faux];store();
+    if(bon)run.score++;
+    run.p.note(bon,net(m),run.vu?"(mot montré)":i.value.trim());
+    i.disabled=true;col.remove();i.className=juste?"ok":"ko";
+    const fb=el("div",null,"card centre");fb.setAttribute("role","status");
+    el("div",juste?(run.vu?"Bien copié ! Il reviendra.":"Bravo !"):"Presque ! Regarde le piège :","",fb);
+    const mot=el("div",null,"mot",fb);
+    m.split(/(\[[^\]]*\])/).forEach(p=>{if(p)el("span",net(p),p[0]==="["?"piege":"",mot)});
+    const s=el("button",run.n+1<run.mots.length?"Suivant →":"Voir mon résultat","next");
+    s.onclick=()=>{run.n++;run.n<run.mots.length?question():fin()};
+  };
+  ok.onclick=valider;i.onkeydown=e=>{if(e.key==="Enter")valider()};
+  dire();
+}
+function fin(){
+  const k=run.k,s=run.score,t=run.mots.length;app.textContent="";
+  el("h1",s===t?"Sans faute !":"Bien travaillé !");
+  const card=el("div",null,"card centre");el("div",s+" mots justes sur "+t,"mot",card);
+  const col=el("div",null,"col");
+  el("button","Encore (les erreurs reviennent)","next",col).onclick=()=>lance(k);
+  el("button","Choisir une autre dictée","",col).onclick=menu;
+}
+menu();
+</script>
+</body>
+</html>

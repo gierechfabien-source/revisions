@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les nombres en anglais</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.tab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tab button{display:flex;gap:8px;align-items:center;text-align:left;padding:8px;min-height:48px;font-size:16px}
+.tab b{min-width:26px}
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tuiles button{font-size:17px;padding:8px}
+.tuiles .choisi{border-color:#1f2540;border-width:5px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main id="app"></main>
+<script src="suivi.js"></script>
+<script src="outils.js"></script>
+<script>
+const U=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+const T=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+const C=["#d9d9d9","#ffb3a7","#ff8fab","#ffd6e0","#ffbe6b","#fff176","#a8e6a1","#b3e0ff","#8fb0f5","#d3b3f5"];
+const mot=n=>n<20?U[n]:T[Math.floor(n/10)]+(n%10?"-"+U[n%10]:"");
+function colore(e,n){
+  const d=Math.floor(n/10),u=n%10;
+  e.style.background=n<10?C[n]:n%10===0?C[d]:"linear-gradient(90deg,"+C[d]+" 50%,"+C[u]+" 50%)";
+}
+const ecoute=n=>dire([mot(n)],"en-GB");
+let run=null;
+function menu(){
+  accueil("Les nombres en anglais");
+  const col=el("div",null,"col");
+  [["📋 Le tableau : touche et écoute",tableau],["👂 Trouve le nombre entendu",()=>lance("trouve")],["🧱 Construis le nombre",()=>lance("construis")]]
+  .forEach(([t,f])=>el("button",t,"next",col).onclick=f);
+}
+function tableau(){
+  tete(menu,"Touche et répète");
+  [[0,19],[20,39],[40,59],[60,79],[80,99]].forEach(([a,b])=>{
+    el("h2",a+" → "+b);const z=el("div",null,"tab");
+    for(let n=a;n<=b;n++){const k=el("button",null,"",z);el("b",String(n),"",k);el("span",mot(n),"",k);colore(k,n);k.onclick=()=>ecoute(n)}
+  });
+}
+function lance(mode){
+  const tous=[...Array(100).keys()].filter(n=>mode==="trouve"||(n>20&&n%10));
+  run={mode,q:mix(tous).slice(0,10),n:0,score:0};
+  run.p=Suivi.debut("Anglais · "+(mode==="trouve"?"trouve le nombre":"construis le nombre"),10);question();
+}
+function fin(juste,n,donne){
+  if(juste)run.score++;run.p.note(juste,n+" = "+mot(n),donne);
+  retourJuste(juste,n+" = "+mot(n),run.n>=9,()=>{run.n++;run.n<10?question():bilanFin(run.score,10,()=>lance(run.mode),menu)});
+}
+function question(){
+  const n=run.q[run.n];tete(menu,(run.n+1)+" / 10");
+  const c=el("div",null,"card centre");
+  if(run.mode==="trouve"){
+    el("small","Écoute, puis touche le bon nombre.","",c);
+    el("button","🔊 Écouter","next",c).onclick=()=>ecoute(n);
+    const a=el("div","","gros",c);el("button","Je n'entends pas : lire le mot","",c).onclick=()=>{a.textContent=mot(n)};
+    // pièges : teen/ty et chiffres inversés
+    const pieges=new Set(),inverse=(n%10)*10+Math.floor(n/10);
+    const teen=n>=13&&n<=19?(n-10)*10:(n%10===0&&n>=30?n/10+10:null);
+    [teen,inverse].forEach(x=>{if(x!=null&&x!==n&&x<100)pieges.add(x)});
+    while(pieges.size<3){const x=hasard(0,99);if(x!==n)pieges.add(x)}
+    const g=el("div",null,"grille");
+    mix([n,...[...pieges].slice(0,3)]).forEach(x=>{const b=el("button",String(x),"gros",g);b.onclick=()=>{
+      [...g.children].forEach(k=>{k.disabled=true;if(k.textContent===String(n))k.classList.add("ok")});
+      if(x!==n)b.classList.add("ko");a.textContent=mot(n);fin(x===n,n,x);
+    }});
+    ecoute(n);
+  }else{
+    el("small","Choisis la dizaine, puis l'unité.","",c);el("div",String(n),"gros",c);
+    const vue=el("div","… - …","gros",c);let d=null,u=null;
+    const z=el("div",null,"tuiles");const gd=el("div",null,"col",z),gu=el("div",null,"col",z);
+    const ok=el("button","Valider","next");
+    const maj=()=>{vue.textContent=(d==null?"…":T[d])+"-"+(u==null?"…":U[u])};
+    const tuile=(parent,txt,coul,f)=>{const b=el("button",txt,"",parent);b.style.background=coul;b.onclick=()=>{[...parent.children].forEach(k=>k.classList.remove("choisi"));b.classList.add("choisi");f();maj()}};
+    for(let i=2;i<10;i++)tuile(gd,T[i],C[i],()=>d=i);
+    for(let i=1;i<10;i++)tuile(gu,U[i],C[i],()=>u=i);
+    ok.onclick=()=>{if(d==null||u==null)return;ok.remove();z.querySelectorAll("button").forEach(b=>b.disabled=true);
+      fin(d*10+u===n,n,mot(d*10+u));ecoute(n)};
+  }
+}
+menu();
+</script>
+</body>
+</html>

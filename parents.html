@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espace parents</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.card{font-weight:600;font-size:16px}.card b{font-size:18px}
+.barres{display:flex;gap:4px;align-items:flex-end;height:56px;margin-top:8px}.barres i{width:18px;background:#1457a8;border-radius:4px 4px 0 0;min-height:3px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main id="app"></main>
+<script src="suivi.js"></script>
+<script src="outils.js"></script>
+<script>
+accueil("Espace parents");
+const b=Suivi.bilan(),v=b.parties.slice().sort((a,c)=>c.t-a.t);
+const pc=p=>Math.round(100*p.score/p.n);
+const quand=t=>new Date(t).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const duree=p=>{const s=Math.round((p.fin-p.t)/1000);return s<60?s+" s":Math.round(s/60)+" min"};
+if(!v.length)el("div","Aucune partie enregistrée sur cet appareil pour l'instant.","card");
+else{
+  const sem=v.filter(p=>p.t>Date.now()-7*864e5);
+  const resume=v.length+" partie(s) sur "+b.jours+" jour(s). 7 derniers jours : "+sem.length+" partie(s), "+sem.reduce((s,p)=>s+p.n,0)+" réponses, "+Math.round(sem.reduce((s,p)=>s+(p.fin-p.t),0)/60000)+" min.";
+  el("div",resume,"card");
+  el("h2","Progression par jeu");
+  const lignes=[];
+  [...new Set(v.map(p=>p.jeu))].forEach(j=>{
+    const l=v.filter(p=>p.jeu===j).reverse(),c=el("div",null,"card");
+    el("b",j,"",c);
+    const texte=l.length+" fois · première : "+pc(l[0])+" % · dernière : "+pc(l[l.length-1])+" % · meilleure : "+Math.max(...l.map(pc))+" %";
+    el("div",texte,"",c);lignes.push(j+" : "+texte);
+    const g=el("div",null,"barres",c);g.setAttribute("aria-label","Réussite des dernières parties");
+    l.slice(-12).forEach(p=>{const i=el("i",null,"",g);i.style.height=pc(p)+"%";i.title=quand(p.t)+" : "+pc(p)+" %"});
+  });
+  const faux={};v.forEach(p=>p.err.forEach(e=>{const k=p.jeu+" : "+e.q;(faux[k]=faux[k]||{n:0,r:e.r}).n++}));
+  const top=Object.entries(faux).sort((a,c)=>c[1].n-a[1].n).slice(0,20);
+  if(top.length){el("h2","Erreurs les plus fréquentes");const c=el("div",null,"card");
+    top.forEach(([k,e])=>el("div",e.n+" × "+k+(e.r?" (dernière réponse : "+e.r+")":""),"",c))}
+  el("h2","Dernières parties");
+  v.slice(0,30).forEach(p=>{const c=el("div",null,"card");el("b",quand(p.t),"",c);
+    el("div",p.jeu+" · "+p.score+"/"+p.n+(p.n<p.total?" (arrêtée avant la fin)":"")+" · "+duree(p),"",c);
+    p.err.forEach(e=>el("div","✗ "+e.q+(e.r?" → "+e.r:""),"",c))});
+  const btn=el("button","Copier le résumé (pour l'envoyer)","next");
+  btn.onclick=()=>{const t=[resume,...lignes,"","Erreurs :",...top.map(([k,e])=>e.n+" × "+k)].join("\n");
+    const rate=()=>{const z=el("textarea",null,"champ");z.value=t;z.rows=10;z.select()};
+    navigator.clipboard?navigator.clipboard.writeText(t).then(()=>{btn.textContent="Copié ✓"},rate):rate()};
+}
+</script>
+</body>
+</html>

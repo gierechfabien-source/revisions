@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon château</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.jauge{height:22px;background:#fff;border:3px solid #1f2540;border-radius:20px;overflow:hidden}.jauge i{display:block;height:100%;background:#f2a900}
+.badge{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px}.badge span{font-size:28px}.non{opacity:.55}
+svg .pop{animation:pop .7s ease-out both}@keyframes pop{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){svg .pop{animation:none}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main id="app"></main>
+<script src="suivi.js"></script>
+<script src="outils.js"></script>
+<script>
+const ETAPES=[
+["le terrain",0,'<rect y="200" width="400" height="60" fill="#9bc77a"/>'],
+["les douves",10,'<ellipse cx="200" cy="232" rx="190" ry="24" fill="#6fb0e6"/><rect x="60" y="200" width="280" height="22" fill="#9bc77a"/>'],
+["les remparts",30,'<path d="M70 220V140h20v12h20v-12h20v12h20v-12h20v12h60v-12h20v12h20v-12h20v12h20v-12h20v80Z" fill="#cdbfa3" stroke="#1f2540"/>'],
+["la tour de gauche",60,'<rect x="50" y="110" width="44" height="110" fill="#e2d8c4" stroke="#1f2540"/><path d="M44 110l28-42 28 42Z" fill="#8a2a0c"/>'],
+["la tour de droite",100,'<rect x="306" y="110" width="44" height="110" fill="#e2d8c4" stroke="#1f2540"/><path d="M300 110l28-42 28 42Z" fill="#8a2a0c"/>'],
+["le donjon",150,'<path d="M162 152V62h14v10h16V62h16v10h16V62h14v90Z" fill="#d9cdb4" stroke="#1f2540"/><rect x="180" y="90" width="10" height="22" fill="#1f2540"/><rect x="210" y="90" width="10" height="22" fill="#1f2540"/>'],
+["la porte et le pont-levis",210,'<path d="M175 220v-35a25 25 0 0 1 50 0v35Z" fill="#5a3a22"/><path d="M175 220h50l12 32h-74Z" fill="#a9743f" stroke="#1f2540"/>'],
+["le drapeau",280,'<path d="M200 62V18" stroke="#1f2540" stroke-width="3"/><path d="M200 18l34 11-34 11Z" fill="#c22650"/>'],
+["le chevalier",360,'<text x="112" y="224" font-size="34">🤺</text><text x="262" y="224" font-size="34">🐎</text>'],
+["la princesse",450,'<text x="185" y="145" font-size="30">👸</text>'],
+["le dragon apprivoisé",560,'<text x="285" y="62" font-size="52">🐉</text>'],
+["le feu d'artifice",700,'<text x="30" y="55" font-size="40">🎆</text><text x="120" y="42" font-size="30">🎇</text>']];
+accueil("Mon château");
+const b=Suivi.bilan(),p=b.pierres;
+let vus=1;try{vus=Number(localStorage.getItem("chateau-vu"))||1}catch(e){}
+const faites=ETAPES.filter(e=>p>=e[1]).length,suivant=ETAPES[faites];
+const c=el("div",null,"card centre");c.style.background="#dff1ff";
+c.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 400 260" style="width:100%" role="img" aria-label="Ton château en construction">'+ETAPES.slice(0,faites).map((e,i)=>'<g class="'+(i>=vus?"pop":"")+'">'+e[2]+'</g>').join("")+'</svg>');
+if(faites>vus)el("div","🎉 Nouveau : "+ETAPES.slice(vus,faites).map(e=>e[0]).join(", ")+" !","",c);
+try{localStorage.setItem("chateau-vu",faites)}catch(e){}
+el("div","🧱 "+p+" pierre(s) · 🔥 "+b.serie+" jour(s) d'affilée","",c);
+if(suivant){
+  el("div","Encore "+(suivant[1]-p)+" pierre(s) pour : "+suivant[0],"",c);
+  const j=el("div",null,"jauge",c),prec=ETAPES[faites-1][1];el("i",null,"",j).style.width=(100*(p-prec)/(suivant[1]-prec))+"%";
+}else el("div","Ton château est terminé. Chapeau !","",c);
+el("h2","Mes médailles");
+const col=el("div",null,"col"),v=b.parties;
+[["🐣","Première pierre","répondre juste une fois",p>0],
+["⭐","Sans faute","finir une partie sans erreur",v.some(x=>x.n>=x.total&&x.score===x.total)],
+["🔥","Trois jours de suite","réviser 3 jours d'affilée",b.serie>=3],
+["🌋","Une semaine entière","réviser 7 jours d'affilée",b.serie>=7],
+["🧭","Exploratrice","essayer 6 jeux différents",new Set(v.map(x=>x.jeu)).size>=6],
+["💪","Têtue (bravo)","refaire 5 fois le même jeu",v.some(x=>v.filter(y=>y.jeu===x.jeu).length>=5)],
+["👑","Cent pierres","réussir 100 réponses",p>=100]].forEach(([i,t,d,ok])=>{
+  const l=el("div",null,"badge"+(ok?"":" non"),col);el("span",ok?i:"🔒","",l);el("div",t+" : "+d,"",l);
+});
+</script>
+</body>
+</html>

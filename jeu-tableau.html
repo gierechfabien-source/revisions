@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le tableau des nombres</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.classes{display:flex;gap:6px;margin-bottom:12px;justify-content:center}
+.classe{border:2px solid #1f2540;border-radius:12px;padding:4px;text-align:center;flex:1;min-width:0;max-width:200px}
+.cases{display:flex;gap:3px}.cases label{flex:1;font-size:13px;min-width:0}
+.cases input{font:inherit;font-size:24px;width:100%;box-sizing:border-box;text-align:center;padding:8px 0;border:2px solid #1457a8;border-radius:8px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main id="app"></main>
+<script src="suivi.js"></script>
+<script src="outils.js"></script>
+<script src="francais-nombres.js"></script>
+<script>
+const NIV=["jusqu'à 999","jusqu'à 9 999","jusqu'à 999 999","Les millions"],CHIFFRES=[3,4,6,9];
+const NOMS=["millions","mille","unités"],COUL=["#e8dcff","#ffe9a8","#cfe8ff"],RANG=["unités","dizaines","centaines","milliers"];
+let run=null;
+function menu(){
+  accueil("Le tableau des nombres");
+  const col=el("div",null,"col");NIV.forEach((x,i)=>el("button",x,"next",col).onclick=()=>lance(i));
+}
+function nombre(niv){
+  const l=niv===3?hasard(7,9):CHIFFRES[niv];
+  let s=String(hasard(1,9));while(s.length<l)s+=Math.random()<.25?"0":String(hasard(0,9));
+  return Number(s);
+}
+const decompose=n=>[...String(n)].map((c,i,a)=>c==="0"?null:espace(Number(c)*10**(a.length-1-i))).filter(Boolean).join(" + ");
+function lettresGrand(n){
+  const mi=Math.floor(n/1e6),r=n%1e6;
+  if(!mi)return enLettres(n);
+  // « cent » et « vingt » prennent leur s devant « millions », qui est un nom
+  return enLettres(mi)+" million"+(mi>1?"s":"")+(r?" "+enLettres(r):"");
+}
+function lance(niv){
+  const q=[];for(let i=0;i<10;i++)q.push({n:nombre(niv),t:i%3});
+  run={niv,q,n:0,score:0};run.p=Suivi.debut("Tableau des nombres · "+NIV[niv],10);question();
+}
+function suite(juste,enonce,donne,texte){
+  if(juste)run.score++;run.p.note(juste,enonce,donne);
+  retourJuste(juste,texte,run.n>=9,()=>{run.n++;run.n<10?question():bilanFin(run.score,10,()=>lance(run.niv),menu)});
+}
+function question(){
+  const {n,t}=run.q[run.n];tete(menu,(run.n+1)+" / 10");
+  const c=el("div",null,"card centre");
+  if(t<2){
+    const enonce=t===0?decompose(n):lettresGrand(n);
+    el("small",t===0?"Range ce nombre dans le tableau.":"Range dans le tableau le nombre écrit en lettres.","",c);el("div",enonce,"",c);
+    const larg=Math.ceil(CHIFFRES[run.niv]/3)*3;
+    const z=el("div",null,"classes"),cases=[];
+    for(let k=0;k<larg/3;k++){const nom=3-larg/3+k,b=el("div",null,"classe",z);b.style.background=COUL[nom];el("b",NOMS[nom],"",b);
+      const li=el("div",null,"cases",b);["C","D","U"].forEach(x=>{const lab=el("label",x,"",li),i=el("input",null,"",lab);i.inputMode="numeric";i.maxLength=1;i.autocomplete="off";i.setAttribute("aria-label",x+" des "+NOMS[nom]);cases.push(i);
+        i.oninput=()=>{const p=cases.indexOf(i);if(i.value&&cases[p+1])cases[p+1].focus()}})}
+    const ok=el("button","Valider","next");
+    ok.onclick=()=>{
+      if(!cases.some(i=>i.value))return;
+      const attendu=String(n).padStart(larg,"0"),donne=cases.map(i=>i.value||"0").join("");
+      cases.forEach((i,p)=>{i.disabled=true;i.className=(i.value||"0")===attendu[p]?"ok":"ko";i.value=attendu[p]});ok.remove();
+      suite(donne===attendu,enonce,espace(Number(donne)),"Le nombre est "+espace(n)+".");
+    };
+  }else{
+    const r=hasard(1,Math.min(3,String(n).length-1)),rep=Math.floor(n/10**r);
+    const enonce="Dans "+espace(n)+", combien y a-t-il de "+RANG[r]+" en tout ?";
+    el("div",enonce,"",c);
+    const i=champ("Ta réponse",true),ok=el("button","Valider","next");
+    const valider=()=>{
+      if(i.disabled||!i.value.trim())return;const juste=i.value.replace(/ /g,"")===String(rep);
+      i.disabled=true;ok.remove();i.className="champ "+(juste?"ok":"ko");
+      suite(juste,enonce,i.value.trim(),espace(n)+" = "+espace(rep)+" "+RANG[r]+" et "+espace(n%10**r)+" unité(s).");
+    };
+    ok.onclick=valider;i.onkeydown=e=>{if(e.key==="Enter")valider()};
+  }
+}
+menu();
+</script>
+</body>
+</html>

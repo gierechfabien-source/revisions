@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jeux du Moyen Âge</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+</head>
+<body>
+<main id="app"></main>
+<script>
+const TITRE="Jeux du Moyen Âge",CLE="histoire";
+// Choix : Q(question, bonne réponse, autres réponses, explication, consigne)
+const Q=(a,b,c,d,e)=>({q:a,a:b,o:c,x:d,c:e});
+const MOTS=[
+["Dynastie","suite de rois de la même famille"],
+["Monarchie","régime politique où un roi gouverne"],
+["Royaume","territoire dirigé par un roi"],
+["Sacre","cérémonie religieuse qui fait du roi le représentant de Dieu sur terre"],
+["Impôt","somme d'argent demandée par l'État ou le roi aux habitants"],
+["Monnaie","pièce ou billet servant à payer"],
+["Guerre","affrontement armé entre deux royaumes ou peuples"],
+["Seigneurie","territoire dirigé par un seigneur"],
+["Seigneur","homme puissant qui domine une seigneurie"],
+["Paysan","personne qui travaille la terre"],
+["Redevance","taxe en argent ou en production donnée au seigneur"],
+["Corvée","travail obligatoire dû au seigneur"],
+["Dîme","impôt payé à l'Église"],
+["Chapelle","petite église"]];
+const autres=(i,k)=>[1,4,9].map(d=>MOTS[(i+d)%MOTS.length][k]);
+const coeur=MOTS.flatMap(([m,d],i)=>[
+Q("« "+d+" »",m,autres(i,0),m+" : "+d+".","Quel est ce mot ?"),
+Q(m,d,autres(i,1),m+" : "+d+".","Choisis la bonne définition.")]);
+const GAMES=[
+{id:"coeur",nom:"♥ Par cœur",col:"#ffd6e4",qs:coeur},
+{id:"dates",nom:"Les dates",col:"#cfe8ff",qs:[
+Q("En quelle année commence le Moyen Âge ?","476",["800","987","1492"],"Le Moyen Âge commence en 476."),
+Q("En quelle année se termine le Moyen Âge ?","1492",["1328","1589","987"],"Il se termine en 1492."),
+Q("En quelle année Hugues Capet devient-il roi ?","987",["751","800","1328"],"987 : début des Capétiens."),
+Q("Qui est devenu empereur en 800 ?","Charlemagne",["Clovis","Hugues Capet","Un Valois"],"Charlemagne, en 800.")]},
+{id:"vie",nom:"La vie à la seigneurie",col:"#d5f2c8",qs:[
+Q("Où vivent la plupart des gens du XIe au XIIIe siècle ?","À la campagne",["Dans de grandes villes","Dans les châteaux","Au bord de la mer"],"La plupart vivent à la campagne, dans des seigneuries."),
+Q("Les paysans cultivent les terres louées…","à leur seigneur",["au roi d'Angleterre","à l'école","aux chevaliers"],"Ils les louent à leur seigneur."),
+Q("En échange des terres, les paysans donnent…","des redevances",["des châteaux","des chevaux","des couronnes"],"La redevance : en argent ou en production."),
+Q("Les paysans versent la dîme à…","l'Église",["au seigneur","au meunier","aux chevaliers"],"La dîme est l'impôt payé à l'Église."),
+Q("Le travail obligatoire pour le seigneur s'appelle…","la corvée",["la dîme","le sacre","le péage"],"C'est la corvée."),
+Q("Pour passer un pont, il faut payer un droit de…","péage",["sacre","dynastie","corvée"],"C'est le péage."),
+Q("Les paysans paient pour utiliser le four et…","le moulin",["le donjon","la herse","la chapelle"],"Le four et le moulin du seigneur."),
+Q("La guerre de Cent Ans oppose le roi de France surtout aux…","Anglais",["Romains","Espagnols","Italiens"],"Face aux Anglais et aux grands seigneurs."),
+Q("Les rois sont plus forts grâce au sacre, à l'impôt, à la monnaie et à…","l'armée",["la dîme","la corvée","la chapelle"],"Une armée devenue permanente."),
+Q("Clovis est le roi des…","Francs",["Anglais","Romains","Valois"],"Clovis, roi des Francs.")]}
+];
+</script>
+<script src="suivi.js"></script>
+<script src="moteur.js"></script>
+</body>
+</html>
