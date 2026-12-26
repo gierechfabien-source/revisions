@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enregistrer ma voix</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app"></main>
+<script src="outils.js"></script>
+<script>
+const net=m=>m.replace(/[\[\]]/g,"");
+let L={},k=null,mots=[],n=0,sons={},micro=null,enreg=null;
+const lecteur=new Audio();
+const jouer=s=>{lecteur.src="data:audio/wav;base64,"+s;lecteur.play().catch(()=>{})};
+const brouillon=()=>{try{return JSON.parse(localStorage.getItem("voix-brouillon-"+k))||{}}catch(e){return {}}};
+
+function menu(){
+  if(enreg)return;
+  accueil("Enregistrer ma voix");
+  el("div","Choisis une liste, au calme. Ne dis aucun prénom ni rien de personnel : le fichier sera visible sur Internet.","card");
+  const g=el("div",null,"grille");
+  Object.keys(L).forEach(c=>{el("button","Dictée "+c,"",g).onclick=()=>ouvre(c)});
+}
+async function ouvre(c){
+  k=c;mots=L[c];n=0;
+  let publie={};
+  try{const r=await fetch("voix-"+c+".json",{cache:"reload"});if(r.ok)publie=await r.json()}catch(e){}
+  sons=Object.assign(publie,brouillon());
+  n=Math.max(0,mots.findIndex(x=>!sons[net(x[0])]));
+  ecran();
+}
+function ecran(message){
+  const [m,h]=mots[n],mot=net(m),faits=mots.filter(x=>sons[net(x[0])]).length;
+  tete(menu,"Dictée "+k+" · mot "+(n+1)+" / "+mots.length+" · "+faits+" enregistré(s)");
+  const c=el("div",null,"card centre");
+  el("small",h?"Dis : le mot, la phrase, puis le mot":"Dis le mot une seule fois (la dictée le répète)","",c);
+  el("div",h?mot+" … "+h+" … "+mot:mot,"gros",c);
+  if(message)el("div",message,"fb ko");
+  const col=el("div",null,"col");
+  const b=el("button",enreg?"⏹ J'ai fini":sons[mot]?"🎙️ Refaire":"🎙️ Enregistrer","next",col);
+  b.onclick=enreg?()=>enreg.stop():demarre;
+  if(!enreg){
+    if(sons[mot])el("button","▶ Réécouter","",col).onclick=()=>jouer(sons[mot]);
+    if(n<mots.length-1)el("button","Mot suivant →","",col).onclick=()=>{n++;ecran()};
+    if(n>0)el("button","← Mot précédent","",col).onclick=()=>{n--;ecran()};
+    if(faits){
+      el("button","💾 Télécharger voix-"+k+".json ("+faits+"/"+mots.length+")","next",col).onclick=telecharge;
+      const a=el("a","Puis déposer le fichier sur GitHub","lien",col);
+      a.href="https://github.com/gierechfabien-source/revisions/upload/main";a.target="_blank";
+    }
+  }
+}
+async function demarre(){
+  try{micro=micro||await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){ecran("Le micro est refusé ou introuvable. Autorise-le dans le navigateur.");return}
+  const morceaux=[],mot=net(mots[n][0]);
+  enreg=new MediaRecorder(micro);
+  enreg.ondataavailable=e=>morceaux.push(e.data);
+  enreg.onstop=async()=>{
+    enreg=null;
+    let son=null;
+    try{son=await enWav(new Blob(morceaux))}catch(e){}
+    if(!son){ecran("Je n'ai rien entendu. Recommence.");return}
+    sons[mot]=son;
+    let garde=true;
+    try{const br=brouillon();br[mot]=son;localStorage.setItem("voix-brouillon-"+k,JSON.stringify(br))}catch(e){garde=false}
+    jouer(son);
+    ecran(garde?"":"Mémoire pleine : télécharge le fichier avant de quitter la page.");
+  };
+  enreg.start();ecran();
+}
+// WAV mono 16 kHz, silences coupés et volume égalisé : lisible sur tous les appareils
+async function enWav(blob){
+  const ac=new AudioContext();
+  const brut=await ac.decodeAudioData(await blob.arrayBuffer());ac.close();
+  const hors=new OfflineAudioContext(1,Math.ceil(brut.duration*16000),16000);
+  const src=hors.createBufferSource();src.buffer=brut;src.connect(hors.destination);src.start();
+  let d=(await hors.startRendering()).getChannelData(0);
+  let pic=0;for(const x of d)pic=Math.max(pic,Math.abs(x));
+  if(pic<.01)return null;
+  const seuil=pic*.06,marge=2400;let a=0,z=d.length-1;
+  while(Math.abs(d[a])<seuil)a++;while(Math.abs(d[z])<seuil)z--;
+  d=d.subarray(Math.max(0,a-marge),Math.min(d.length,z+marge));
+  const v=new DataView(new ArrayBuffer(44+d.length*2));
+  const txt=(p,t)=>[...t].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+  txt(0,"RIFF");v.setUint32(4,36+d.length*2,true);txt(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);txt(36,"data");v.setUint32(40,d.length*2,true);
+  d.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x*.9/pic))*32767,true));
+  const o=new Uint8Array(v.buffer);let s="";for(let i=0;i<o.length;i+=8192)s+=String.fromCharCode(...o.subarray(i,i+8192));
+  return btoa(s);
+}
+function telecharge(){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(sons)],{type:"application/json"}));
+  a.download="voix-"+k+".json";document.body.appendChild(a);a.click();a.remove();
+}
+fetch("dictee.html").then(r=>r.text()).then(t=>{L=JSON.parse(t.match(/^const L=(\{.*\});\r?$/m)[1]);menu()})
+  .catch(()=>{accueil("Enregistrer ma voix");el("div","Impossible de lire les listes. Vérifie la connexion.","card")});
+</script>
+</body>
+</html>
