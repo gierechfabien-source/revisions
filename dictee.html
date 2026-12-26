@@ -30,8 +30,16 @@ const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.
 function el(tag,txt,cls,parent=app){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;parent.appendChild(e);return e}
 const net=m=>m.replace(/[\[\]]/g,"");
 const norme=s=>s.trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g," ").replace("moyen âge","moyen age");
+// Voix enregistrée : un fichier voix-N.json par liste, s'il existe
+const voix={},lecteur=new Audio();let tour=0;
 function dire(){
-  const [m,h]=run.mots[run.n];
+  const [m,h]=run.mots[run.n],son=(voix[run.k]||{})[net(m)],moi=++tour;
+  lecteur.pause();if(window.speechSynthesis)speechSynthesis.cancel();
+  if(son){
+    let reste=h?1:2;lecteur.src="data:audio/wav;base64,"+son;
+    lecteur.onended=()=>{if(--reste>0)setTimeout(()=>{if(moi===tour)lecteur.play().catch(()=>{})},700)};
+    lecteur.play().catch(()=>{});return;
+  }
   if(!window.speechSynthesis){montre();return}
   speechSynthesis.cancel();
   [net(m),h,net(m)].filter(Boolean).forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.75;speechSynthesis.speak(u)});
@@ -101,6 +109,7 @@ function fin(){
   el("button","Choisir une autre dictée","",col).onclick=menu;
 }
 menu();
+Object.keys(L).forEach(k=>fetch("voix-"+k+".json").then(r=>r.ok?r.json():null).then(v=>{if(v)voix[k]=v}).catch(()=>{}));
 </script>
 </body>
 </html>
