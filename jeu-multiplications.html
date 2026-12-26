@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jeu des multiplications</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+<style>
+.pyth{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;margin-bottom:12px}
+.pyth button{padding:0;min-height:30px;border-radius:6px;border-width:2px;box-shadow:none;font-size:14px}
+.pyth .bord{background:#e8dcff}.pyth .trait{background:#fff0c2}.pyth .choix{background:#1f2540;color:#fff}
+.pose{display:grid;gap:4px;justify-content:center;align-items:center;margin-bottom:14px;font-size:30px;text-align:center}
+.pose span{min-height:30px}
+.pose input{width:44px;height:50px;box-sizing:border-box;border:3px solid #1457a8;border-radius:12px;font:inherit;text-align:center;padding:0}
+.pose input.ret{height:32px;font-size:18px;border:2px dashed #888;justify-self:center;width:34px}
+.pose input.ok{border-color:#245c12}.pose input.ko{border-color:#8a2a0c}
+.pose .barre{grid-column:1/-1;border-top:4px solid #1f2540;min-height:0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="suivi.js"></script>
+<script src="outils.js"></script>
+<script src="multiplications.js"></script>
+<script>
+const CLE="mult-erreurs";
+const erreurs=()=>{try{const v=JSON.parse(localStorage.getItem(CLE));return Array.isArray(v)?v:[]}catch(e){return []}};
+const garde=v=>{try{localStorage.setItem(CLE,JSON.stringify(v))}catch(e){}};
+let partie=null;
+function menu(){
+  partie=null;accueil("Les multiplications");
+  el("h2","Les tables");
+  const g=el("div",null,"grille");
+  for(let n=2;n<=10;n++)el("button","Table de "+n,"",g).onclick=()=>tables(n);
+  el("button","Mélangées","next",g).onclick=()=>tables(0);
+  el("h2","Je pose");
+  const col=el("div",null,"col");
+  [["2 chiffres × 1 chiffre",1],["3 chiffres × 1 chiffre",2],["× 2 chiffres",3]].forEach(([nom,n])=>{el("button",nom,"",col).onclick=()=>pose(n,nom)});
+  el("a","📖 Revoir la leçon","lien",col).href="lecon-multiplications.html";
+}
+// ---------- Les tables ----------
+function tables(n){
+  const toutes=[];
+  for(let a=n||2;a<=(n||10);a++)for(let b=n?1:2;b<=10;b++)toutes.push(a+"x"+b);
+  const anciennes=mix(erreurs().filter(k=>toutes.includes(k))).slice(0,5);
+  const qs=mix(anciennes.concat(mix(toutes.filter(k=>!anciennes.includes(k))).slice(0,10-anciennes.length)));
+  const nom=n?"Table de "+n:"Tables mélangées";
+  partie={qs,n:0,score:0,encore:()=>tables(n),p:Suivi.debut("Multiplications · "+nom,qs.length)};
+  calcul();
+}
+function entete(){tete(menu,(partie.n+1)+" / "+partie.qs.length+"  ·  "+partie.score+" juste(s)")}
+function suite(juste,texte,encoreQuestion){
+  retourJuste(juste,texte,partie.n+1===partie.qs.length,()=>{
+    partie.n++;
+    if(partie.n<partie.qs.length)encoreQuestion();
+    else bilanFin(partie.score,partie.qs.length,partie.encore,menu);
+  });
+}
+function calcul(){
+  const k=partie.qs[partie.n],[a,b]=k.split("x").map(Number);
+  entete();
+  const c=el("div",null,"card centre");c.style.background="#e8dcff";el("div",a+" × "+b+" = ?","gros",c);
+  const f=el("form",null,"",app),s=champ("Ton résultat",true);f.appendChild(s);
+  const ok=el("button","Valider","next",f);let fini=false;
+  f.onsubmit=e=>{
+    e.preventDefault();const donne=s.value.replace(/\s/g,"");if(fini||!donne)return;fini=true;
+    const juste=Number(donne)===a*b,reste=erreurs().filter(x=>x!==k);
+    garde(juste?reste:reste.concat(k).slice(-60));
+    partie.p.note(juste,a+" × "+b,donne);if(juste)partie.score++;
+    s.disabled=true;s.classList.add(juste?"ok":"ko");ok.remove();
+    suite(juste,a+" × "+b+" = "+a*b,calcul);
+  };
+  s.focus();
+}
+// ---------- Je pose ----------
+function pose(niveau,nom){
+  const tire=()=>niveau===1?[hasard(13,99),hasard(3,9)]:niveau===2?[hasard(103,999),hasard(3,9)]:[hasard(13,99),hasard(12,49)];
+  const qs=[];while(qs.length<5){const q=tire();if(q[1]%10&&q[0]%10)qs.push(q)}
+  partie={qs,n:0,score:0,encore:()=>pose(niveau,nom),p:Suivi.debut("Multiplications · Je pose "+nom,qs.length)};
+  operation();
+}
+function operation(){
+  const [a,b]=partie.qs[partie.n],attendu=lignesPosees(a,b),cases=attendu.map(()=>[]);
+  entete();
+  el("p","Commence par les unités, à droite. Les petites cases sont pour tes retenues.","card");
+  const chiffre=(g,classe,label)=>{
+    const i=el("input",null,classe,g);i.inputMode="numeric";i.maxLength=1;i.autocomplete="off";i.setAttribute("aria-label",label);
+    i.onfocus=()=>i.select();return i;
+  };
+  grillePosee(app,a,b,(g,l,r)=>{
+    const i=chiffre(g,"","ligne "+(l+1)+", rang "+(r+1));cases[l][r]=i;
+    i.oninput=()=>{i.value=i.value.replace(/\D/g,"");if(i.value&&cases[l][r+1])cases[l][r+1].focus()};
+  },(g,r)=>{if(r)chiffre(g,"ret","retenue rang "+(r+1));else el("span","","",g)});
+  const ok=el("button","Valider","next");let fini=false;
+  ok.onclick=()=>{
+    if(fini||!cases[cases.length-1].some(i=>i.value))return;fini=true;
+    const lus=cases.map(l=>l.map(i=>i.value||" ").reverse().join("").trim().replace(/^0+(?=\d)/,""));
+    const bons=lus.map((v,l)=>v===String(attendu[l])),juste=bons.every(Boolean);
+    cases.forEach((l,k)=>l.forEach((i,r)=>{
+      const c=String(attendu[k]).split("").reverse()[r]||"";
+      i.disabled=true;i.classList.add((i.value===c||(!c&&i.value==="0"))?"ok":"ko");i.value=c;
+    }));
+    document.querySelectorAll(".ret").forEach(i=>i.disabled=true);ok.remove();
+    partie.p.note(juste,a+" × "+b,lus.join(" / "));if(juste)partie.score++;
+    suite(juste,a+" × "+b+" = "+a*b+(juste?"":". Les cases rouges montrent où ça a coincé."),operation);
+  };
+  cases[0][0].focus();
+}
+menu();
+</script>
+</body>
+</html>

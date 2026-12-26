@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les multiplications</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+<style>
+.pyth{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;margin-bottom:12px}
+.pyth button{padding:0;min-height:30px;border-radius:6px;border-width:2px;box-shadow:none;font-size:14px}
+.pyth .bord{background:#e8dcff}.pyth .trait{background:#fff0c2}.pyth .choix{background:#1f2540;color:#fff}
+.pose{display:grid;gap:4px;justify-content:center;align-items:center;margin-bottom:14px;font-size:30px;text-align:center}
+.pose span{min-height:30px}
+.pose input{width:44px;height:50px;box-sizing:border-box;border:3px solid #1457a8;border-radius:12px;font:inherit;text-align:center;padding:0}
+.pose input.ret{height:32px;font-size:18px;border:2px dashed #888;justify-self:center;width:34px}
+.pose input.ok{border-color:#245c12}.pose input.ko{border-color:#8a2a0c}
+.pose .barre{grid-column:1/-1;border-top:4px solid #1f2540;min-height:0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="suivi.js"></script>
+<script src="outils.js"></script>
+<script src="multiplications.js"></script>
+<script>
+accueil("Les multiplications");
+function bloc(titre,couleur){const s=el("section",null,"bloc");s.style.background=couleur;el("h2",titre,"",s);return s}
+const carte=(s,texte)=>{el("p",texte,"card",s).style.margin=0};
+
+const t=bloc("La table à toucher","#e8dcff"),info=el("p","Touche une case.","card centre",t);info.style.margin=0;
+const g=el("div",null,"pyth",t),cases=[];
+for(let y=0;y<=10;y++)for(let x=0;x<=10;x++){
+  const bord=!x||!y,b=el("button",bord?(x+y?String(x+y):"×"):String(x*y),bord?"bord":"",g);
+  if(bord){b.disabled=true;b.style.color="#1f2540"}else{
+    cases.push({b,x,y});
+    b.onclick=()=>{
+      cases.forEach(c=>{c.b.className=(c.x===x&&c.y<=y)||(c.y===y&&c.x<=x)?"trait":""});b.className="choix";
+      info.textContent=y+" × "+x+" = "+x*y+(x!==y?"   et aussi   "+x+" × "+y+" = "+x*y:"");
+    };
+  }
+}
+const a=bloc("Les astuces","#d5f2c8");
+["On peut changer l’ordre : 3 × 7 = 7 × 3.","× 2 : c’est le double.","× 4 : le double du double.","× 5 : la moitié de × 10. 8 × 5 = 80 ÷ 2 = 40.","× 9 : × 10 puis on enlève une fois le nombre. 9 × 6 = 60 − 6 = 54.","× 10, × 100, × 1 000 : chaque chiffre se décale de 1, 2 ou 3 rangs. 34 × 100 = 3 400."].forEach(x=>carte(a,x));
+
+// La multiplication posée, une étape à la fois
+function exemple(titre,x,y,etapes){
+  const s=bloc(titre,"#cfe8ff"),zone=el("div",null,"card",s);let n=0;
+  const dessine=()=>{
+    zone.textContent="";const l=lignesPosees(x,y),vus=etapes.slice(0,n).reduce((v,e)=>v.concat(e[1]),[]);
+    grillePosee(zone,x,y,(g,i,r)=>{const c=String(l[i]).split("").reverse()[r];el("span",c&&vus.includes(i+":"+r)?c:"","",g)});
+    el("p",n?etapes[n-1][0]:"Appuie pour voir la première étape.","centre",zone);
+    el("button",n<etapes.length?"Étape suivante →":"Revoir depuis le début","next",zone).onclick=()=>{n=n<etapes.length?n+1:0;dessine()};
+  };
+  dessine();
+}
+exemple("Poser × 1 chiffre",47,6,[
+  ["6 × 7 = 42. J’écris 2, je retiens 4.",["0:0"]],
+  ["6 × 4 = 24, plus 4 de retenue : 28. J’écris 28.",["0:1","0:2"]]]);
+exemple("Poser × 2 chiffres",38,24,[
+  ["D’abord les unités : 4 × 38. 4 × 8 = 32, j’écris 2, je retiens 3.",["0:0"]],
+  ["4 × 3 = 12, plus 3 : 15. J’écris 15.",["0:1","0:2"]],
+  ["Ensuite les dizaines : je commence par écrire 0.",["1:0"]],
+  ["2 × 8 = 16, j’écris 6, je retiens 1.",["1:1"]],
+  ["2 × 3 = 6, plus 1 : 7.",["1:2"]],
+  ["J’additionne les deux lignes : 152 + 760 = 912.",["2:0","2:1","2:2"]]]);
+el("a","Je m’entraîne 🎮","lien next").href="jeu-multiplications.html";
+</script>
+</body>
+</html>
