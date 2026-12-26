@@ -4,14 +4,13 @@ const Suivi=(()=>{
   const lire=()=>{try{const v=JSON.parse(localStorage.getItem("suivi"));return Array.isArray(v)?v:memoire}catch(e){return memoire}};
   const ecrire=v=>{memoire=v;try{localStorage.setItem("suivi",JSON.stringify(v))}catch(e){}};
 
-  // Envoi vers le Google Sheet, si son adresse a été saisie dans « Espace parents »
+  // Envoi automatique vers le Google Sheet « Suivi révisions »
   const garde=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
   const pose=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-  const adresse=()=>garde("suivi-url","");
+  const adresse=()=>"https://script.google.com/macros/s/AKfycbzj2QYYU2ySdXQd5bmZcYmMnaZnXtuJ4fijicCdmWTcHW86o88iVTqP7UGNINIA7xZK/exec";
   const attente=()=>{const e=garde("suivi-envoi",{});return lire().filter(p=>e[p.id]!==p.n)};
   let enCours=null;
   function envoyer(){
-    if(!adresse())return Promise.resolve();
     if(enCours)return enCours.then(envoyer);
     const liste=attente();if(!liste.length)return Promise.resolve();
     enCours=(async()=>{
@@ -27,7 +26,7 @@ const Suivi=(()=>{
   }
   const tenter=()=>envoyer().catch(()=>{}); // pas de réseau : on réessaiera
   addEventListener("online",tenter);setTimeout(tenter,500);
-  const regler=u=>{pose("suivi-url",u);pose("suivi-envoi",{})};
+  const renvoyer=()=>pose("suivi-envoi",{});
   function debut(jeu,total){
     const id=Date.now()+"-"+Math.random().toString(36).slice(2,7),t0=Date.now();
     return {note(juste,question,reponse){
@@ -45,5 +44,5 @@ const Suivi=(()=>{
     while(jours.has(jour(d))){serie++;d.setDate(d.getDate()-1)}
     return {parties:v,pierres:v.reduce((s,p)=>s+p.score,0),jours:jours.size,serie};
   }
-  return {debut,bilan,envoyer,regler,adresse,attente};
+  return {debut,bilan,envoyer,renvoyer,attente};
 })();
