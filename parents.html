@@ -32,6 +32,7 @@ const duree=p=>{const s=Math.round((p.fin-p.t)/1000);return s<60?s+" s":Math.rou
   el("button","Tout renvoyer","next",c).onclick=()=>{Suivi.renvoyer();pousse()};
   pousse();
 }
+el("a","🎙️ Enregistrer ma voix pour les dictées","lien").href="enregistrer.html";
 if(!v.length)el("div","Aucune partie enregistrée sur cet appareil pour l'instant.","card");
 else{
   const sem=v.filter(p=>p.t>Date.now()-7*864e5);
