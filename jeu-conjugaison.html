@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jeu de conjugaison</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+<style>table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}td{padding:6px 10px;border-bottom:1px solid #e6e6ee}b.t{color:#c22650}.onglets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="suivi.js"></script>
+<script src="outils.js"></script>
+<script src="conjugaison.js"></script>
+<script>
+let ecrire=false,partie=null;
+const CLE="conj-erreurs";
+const erreurs=()=>{try{const v=JSON.parse(localStorage.getItem(CLE));return Array.isArray(v)?v:[]}catch(e){return []}};
+const garde=v=>{try{localStorage.setItem(CLE,JSON.stringify(v))}catch(e){}};
+const cle=q=>q.v+"|"+q.t+"|"+q.i;
+function menu(){
+  partie=null;accueil("Jeu de conjugaison");
+  const n=el("div",null,"onglets");
+  [["Je choisis",false],["J’écris",true]].forEach(([nom,v])=>{const b=el("button",nom,ecrire===v?"sel":"",n);b.onclick=()=>{ecrire=v;menu()}});
+  const col=el("div",null,"col");
+  Object.entries(TEMPS).forEach(([k,nom])=>{el("button",nom,"",col).onclick=()=>commence(k,nom)});
+  el("button","Tout mélangé","next",col).onclick=()=>commence("tout","Tout mélangé");
+  el("a","📖 Revoir la leçon","lien",col).href="lecon-conjugaison.html";
+}
+function commence(temps,nom){
+  const bons=q=>temps==="tout"||q.t===temps;
+  // d'abord jusqu'à 5 erreurs passées, puis des verbes tous différents
+  const anciens=mix(erreurs().map(k=>{const [v,t,i]=k.split("|");return {v,t,i:+i}}).filter(q=>bons(q)&&verbe(q.v))).slice(0,5);
+  const libres=mix(VERBES.map(v=>v.inf).filter(inf=>!anciens.some(q=>q.v===inf))).slice(0,10-anciens.length);
+  const temps4=Object.keys(TEMPS);
+  const neufs=libres.map((v,k)=>({v,t:temps==="tout"?temps4[k%4]:temps,i:hasard(0,7)}));
+  partie={temps,nom,qs:mix(anciens.concat(neufs)),n:0,score:0,
+    p:Suivi.debut("Conjugaison · "+nom+" · "+(ecrire?"J’écris":"Je choisis"),10)};
+  pose();
+}
+function propositions(v,t,i,justes){
+  const autres=new Set();
+  PRONOMS.forEach((_,j)=>autres.add(formes(v,t,j)[0]));     // autre personne
+  Object.keys(TEMPS).forEach(u=>autres.add(formes(v,u,i)[0])); // autre temps
+  justes.forEach(j=>autres.delete(j));
+  return mix([justes[0],...mix([...autres]).slice(0,3)]);
+}
+function pose(){
+  const q=partie.qs[partie.n],v=verbe(q.v),justes=formes(v,q.t,q.i);
+  tete(menu,(partie.n+1)+" / "+partie.qs.length+"  ·  "+partie.score+" juste(s)");
+  const c=el("div",null,"card centre");c.style.background="#cfe8ff";
+  el("small",v.inf+" · "+TEMPS[q.t],"",c);
+  const sujet=pronom(q.i,justes[0]);
+  el("div",sujet+"…","gros",c);
+  let fini=false;
+  const repond=(donne,juste)=>{
+    fini=true;
+    const reste=erreurs().filter(k=>k!==cle(q));garde(juste?reste:reste.concat(cle(q)).slice(-60));
+    partie.p.note(juste,v.inf+", "+TEMPS[q.t].toLowerCase()+", "+PRONOMS[q.i],donne);
+    if(juste)partie.score++;
+    retourJuste(juste,sujet+justes[0],partie.n+1===partie.qs.length,()=>{
+      partie.n++;
+      if(partie.n<partie.qs.length)pose();
+      else{const {temps,nom,score,qs}=partie;bilanFin(score,qs.length,()=>commence(temps,nom),menu)}
+    });
+  };
+  if(ecrire){
+    const f=el("form",null,"",app),s=champ("Ta réponse");f.appendChild(s);
+    const ok=el("button","Valider","next",f);
+    f.onsubmit=e=>{
+      e.preventDefault();if(fini)return;
+      const donne=norme(s.value);if(!donne)return;
+      // le pronom recopié avec la réponse ne compte pas comme une faute
+      const nu=donne.startsWith("j'")&&q.i===0?donne.slice(2).trim():donne.startsWith(PRONOMS[q.i]+" ")?donne.slice(PRONOMS[q.i].length+1):donne;
+      const juste=justes.includes(nu);
+      s.disabled=true;s.classList.add(juste?"ok":"ko");ok.remove();repond(donne,juste);
+    };
+    s.focus();
+  }else{
+    const col=el("div",null,"col");
+    propositions(v,q.t,q.i,justes).forEach(o=>{const b=el("button",o,"",col);
+      b.onclick=()=>{
+        if(fini)return;
+        [...col.children].forEach(x=>{x.disabled=true;if(x.textContent===justes[0])x.classList.add("ok")});
+        const juste=o===justes[0];if(!juste)b.classList.add("ko");
+        repond(o,juste);
+      };
+    });
+  }
+}
+menu();
+</script>
+</body>
+</html>

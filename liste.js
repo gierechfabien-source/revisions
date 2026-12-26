@@ -19,5 +19,8 @@ const LISTE = [
            {nom:"Par cœur, dates et seigneurie", fichier:"jeu-histoire.html"} ] },
   { matiere:"Grammaire", couleur:"#cfe8ff",
     lecons:[ {nom:"La phrase, le verbe, le sujet", fichier:"lecon-grammaire.html"} ],
-    jeux:[ {nom:"Jeux de grammaire", fichier:"jeu-grammaire.html"} ] }
+    jeux:[ {nom:"Jeux de grammaire", fichier:"jeu-grammaire.html"} ] },
+  { matiere:"Conjugaison", couleur:"#c9f0ec",
+    lecons:[ {nom:"Les 4 temps du CM1", fichier:"lecon-conjugaison.html"} ],
+    jeux:[ {nom:"Jeu de conjugaison", fichier:"jeu-conjugaison.html"} ] }
 ];
