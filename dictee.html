@@ -10,6 +10,7 @@
 input{font:inherit;font-size:26px;width:100%;box-sizing:border-box;padding:14px;border:3px solid #1457a8;border-radius:18px;text-align:center;margin-bottom:12px}
 .mot{font-size:32px}.piege{color:#c22650;text-decoration:underline}
 .col button+button{margin:0}
+.choix{display:flex;gap:6px}.choix button{font-size:14px;white-space:nowrap;padding:6px 10px;min-height:40px;border-radius:12px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
@@ -50,13 +51,14 @@ function montre(){
 }
 function menu(){
   run=null;app.textContent="";
-  el("a","← Accueil","lien").href="index.html";
-  el("h1","Mes dictées");
-  const choix=el("div",null,"grille");
+  const haut=el("div",null,"top");
+  {const a=el("a","← Accueil","lien",haut);a.href="index.html";a.style.whiteSpace="nowrap"}
+  const choix=el("div",null,"choix",haut);
   [["10 mots",false],["Toute la liste",true]].forEach(([nom,v])=>{
     const b=el("button",nom,tout===v?"sel":"",choix);b.setAttribute("aria-pressed",tout===v);
     b.onclick=()=>{tout=v;menu()};
   });
+  el("h1","Mes dictées");
   const g=el("div",null,"grille");
   Object.keys(L).forEach(k=>{
     const faux=(save[k]||[]).length;
