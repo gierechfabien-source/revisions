@@ -25,18 +25,12 @@ const pc=p=>Math.round(100*p.score/p.n);
 const quand=t=>new Date(t).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 const duree=p=>{const s=Math.round((p.fin-p.t)/1000);return s<60?s+" s":Math.round(s/60)+" min"};
 {
-  const c=el("div",null,"card");el("b","Voir les résultats à distance","",c);
-  const etat=el("div","","",c),i=champ("Adresse du script Google");i.placeholder="Colle ici l'adresse https://script.google.com/…/exec";
-  i.style.fontSize="16px";i.value=Suivi.adresse();c.appendChild(i);
-  const dis=t=>{etat.textContent=t||(!Suivi.adresse()?"Pas encore branché.":Suivi.attente().length?Suivi.attente().length+" partie(s) en attente d'envoi.":"Branché. Tout est envoyé : vérifie dans ton Sheet.")};
+  const c=el("div",null,"card");el("b","Résultats à distance","",c);
+  const etat=el("div","","",c);
+  const dis=t=>{etat.textContent=t||(Suivi.attente().length?Suivi.attente().length+" partie(s) en attente d'envoi.":"Envoi automatique. Tout est envoyé : vérifie dans ton Sheet.")};
   const pousse=()=>{dis("Envoi…");Suivi.envoyer().then(()=>dis(),()=>dis("Pas de réseau : les parties partiront plus tard."))};
-  el("button","Enregistrer et envoyer","next",c).onclick=()=>{
-    const u=i.value.trim();
-    if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){dis("Cette adresse ne va pas : elle commence par https://script.google.com/ et finit par /exec.");return}
-    Suivi.regler(u);pousse();
-  };
-  el("button","Tout renvoyer","",c).onclick=()=>{Suivi.regler(Suivi.adresse());pousse()};
-  dis();
+  el("button","Tout renvoyer","next",c).onclick=()=>{Suivi.renvoyer();pousse()};
+  pousse();
 }
 if(!v.length)el("div","Aucune partie enregistrée sur cet appareil pour l'instant.","card");
 else{
