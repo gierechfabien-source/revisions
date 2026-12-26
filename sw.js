@@ -3,7 +3,7 @@
 importScripts("liste.js");
 const CACHE="revisions";
 const FICHIERS=["./","index.html","style.css","liste.js","moteur.js","suivi.js","outils.js","francais-nombres.js","installer.js",
-  "parents.html","mon-chateau.html","manifest.webmanifest","icone-192.png","icone-512.png","icone-180.png"]
+  "parents.html","enregistrer.html","mon-chateau.html","manifest.webmanifest","icone-192.png","icone-512.png","icone-180.png"]
   .concat(LISTE.flatMap(m=>[...(m.lecons||[]),...(m.jeux||[])].map(x=>x.fichier)));
 self.addEventListener("install",e=>{
   self.skipWaiting();
