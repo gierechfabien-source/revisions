@@ -1,6 +1,9 @@
 // POUR AJOUTER UN JEU OU UNE LEÇON : une ligne ici, et le fichier à côté.
 // Modèle : {nom:"Les fractions", fichier:"jeu-fractions.html"},
 const LISTE = [
+  { matiere:"Lecture", couleur:"#ffd6e4",
+    lecons:[],
+    jeux:[ {nom:"Mon exposé : Cornebidouille", fichier:"expose.html"} ] },
   { matiere:"Orthographe", couleur:"#d5f2c8",
     lecons:[],
     jeux:[ {nom:"Mes dictées (1 à 14)", fichier:"dictee.html"},
