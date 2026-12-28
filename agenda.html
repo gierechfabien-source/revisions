@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon agenda</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#1f2540">
+<style>
+body{background:#dcc3e3 radial-gradient(#fff9 3px,#0000 4px) 0 0/46px 46px}
+.ans{text-align:center;font:800 46px/1.1 Fredoka,"Baloo 2",system-ui,sans-serif;letter-spacing:4px;margin-bottom:6px}
+.ans b{paint-order:stroke;-webkit-text-stroke:7px #fff}
+.stickers{display:flex;justify-content:space-around;margin-bottom:14px}.stickers svg:nth-child(odd){transform:rotate(-12deg)}.stickers svg:nth-child(even){transform:rotate(10deg)}
+.jour{background:#fff;border:5px solid #fff;border-radius:26px;padding:12px;margin:30px 0 0;box-shadow:0 4px 14px rgba(31,37,64,.18);position:relative}
+.date{display:inline-block;background:#ff8fb3;border:4px solid #fff;border-radius:16px;padding:4px 16px;margin:-30px 0 10px;transform:rotate(-2deg);font-size:22px;box-shadow:0 3px 8px rgba(31,37,64,.2)}
+.jour>svg{position:absolute;right:6px;top:-26px;transform:rotate(12deg)}
+.devoir{border-top:3px dotted #dcc3e3;padding:10px 0 4px}
+.devoir label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.devoir input{width:28px;height:28px;flex:none;accent-color:#d6337c}
+.fait span{text-decoration:line-through;opacity:.55}
+.eval{display:inline-block;background:#ffd84d;border-radius:10px;padding:0 10px;margin-bottom:4px}
+.liens{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 38px}.liens a{font-size:16px;min-height:44px;padding:8px 12px;background:#f3e9f7}
+.passe{opacity:.65}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="agenda.js"></script>
+<script src="suivi.js"></script>
+<script src="outils.js"></script>
+<script>
+const DECO={"etoile": "<svg viewBox=\"0 0 100 100\" width=\"44\" height=\"44\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 8l12 27 30 3-23 20 7 30-26-15-26 15 7-30L8 38l30-3Z\" fill=\"#ffd84d\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/></svg>", "coeur": "<svg viewBox=\"0 0 100 100\" width=\"44\" height=\"44\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 86C-12 46 20-2 50 30C80-2 112 46 50 86Z\" fill=\"#ff6f9c\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/></svg>", "couronne": "<svg viewBox=\"0 0 100 100\" width=\"44\" height=\"44\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 76L8 28l24 20 18-32 18 32 24-20-6 48Z\" fill=\"#ffa62b\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/></svg>", "fraise": "<svg viewBox=\"0 0 100 100\" width=\"44\" height=\"44\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 90C20 72 8 46 20 32c8-9 20-6 30-1c10-5 22-8 30 1c12 14 0 40-30 58Z\" fill=\"#f4455a\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/><path d=\"M32 28l8-16 10 8 10-8 8 16-18 6Z\" fill=\"#5bbf6a\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/><g fill=\"#ffe9a8\"><circle cx=\"35\" cy=\"48\" r=\"3\"/><circle cx=\"52\" cy=\"62\" r=\"3\"/><circle cx=\"66\" cy=\"46\" r=\"3\"/></g></svg>", "chat": "<svg viewBox=\"0 0 100 100\" width=\"44\" height=\"44\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M18 88V30l20 14h24l20-14v58Q50 98 18 88Z\" fill=\"#c9b8ff\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/><g fill=\"#1f2540\"><circle cx=\"38\" cy=\"64\" r=\"5\"/><circle cx=\"62\" cy=\"64\" r=\"5\"/></g><path d=\"M44 74q6 6 12 0\" fill=\"none\" stroke=\"#1f2540\" stroke-width=\"3\"/></svg>", "arc": "<svg viewBox=\"0 0 100 100\" width=\"44\" height=\"44\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 76a36 36 0 0 1 72 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"24\"/><path d=\"M10 76a40 40 0 0 1 80 0\" fill=\"none\" stroke=\"#ff6f9c\" stroke-width=\"8\"/><path d=\"M18 76a32 32 0 0 1 64 0\" fill=\"none\" stroke=\"#ffd84d\" stroke-width=\"8\"/><path d=\"M26 76a24 24 0 0 1 48 0\" fill=\"none\" stroke=\"#6ecbd1\" stroke-width=\"8\"/></svg>"};
+const lis=()=>{try{return JSON.parse(localStorage.getItem("agenda-fait"))||{}}catch(e){return {}}};
+let fait=lis();
+accueil("Mon agenda");
+el("div",null,"ans").innerHTML='<b style="color:#ff7a59">2</b><b style="color:#ffb02e">0</b><b style="color:#ff6f9c">2</b><b style="color:#8e6fe0">6</b> <b style="color:#ff7a59">2</b><b style="color:#ffb02e">0</b><b style="color:#ff6f9c">2</b><b style="color:#8e6fe0">7</b>';
+el("div",null,"stickers").innerHTML=["etoile","coeur","couronne","fraise","chat","arc"].map(k=>DECO[k]).join("");
+const d=new Date(),auj=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const zone=el("div");
+[...AGENDA].sort((a,b)=>(a.date<auj)-(b.date<auj)||a.date.localeCompare(b.date)).forEach((j,n)=>{
+  const s=el("section",null,"jour"+(j.date<auj?" passe":""),zone);
+  s.insertAdjacentHTML("beforeend",DECO[["coeur","etoile","fraise","couronne","chat"][n%5]]);
+  const nom=new Date(j.date+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  el("h2","Pour "+nom,"date",s);
+  if(!j.devoirs.length)el("div","Pas de devoirs 🎉","devoir",s);
+  j.devoirs.forEach(x=>{
+    const cle=j.date+"|"+x.t,l=el("div",null,"devoir"+(fait[cle]?" fait":""),s);
+    if(x.eval)el("div","⭐ Évaluation","eval",l);
+    const lab=el("label",null,"",l),c=el("input",null,"",lab);c.type="checkbox";c.checked=!!fait[cle];el("span",x.t,"",lab);
+    c.onchange=()=>{fait=lis();if(c.checked)fait[cle]=1;else delete fait[cle];try{localStorage.setItem("agenda-fait",JSON.stringify(fait))}catch(e){}l.classList.toggle("fait",c.checked)};
+    if(x.liens){const g=el("div",null,"liens",l);x.liens.forEach(([t,h])=>{el("a",t,"lien",g).href=h})}
+  });
+});
+</script>
+</body>
+</html>

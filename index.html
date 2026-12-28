@@ -9,6 +9,10 @@
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <meta name="theme-color" content="#1f2540">
+<style>
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tuile{color:inherit;text-decoration:none;border-radius:22px;border:4px solid #fff;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 3px 0 rgba(31,37,64,.15)}
+</style>
 </head>
 <body>
 <main id="app"><h1>Mes révisions</h1></main>
@@ -19,16 +23,31 @@ const app=document.getElementById("app");
 function el(tag,txt,cls,parent){const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;parent.appendChild(e);return e}
 {const b=Suivi.bilan(),a=el("a","🏰 Mon château : "+b.pierres+" pierre(s) · 🔥 "+b.serie+" jour(s)","lien",app);a.href="mon-chateau.html";a.style.cssText="background:#ffe08a;margin-bottom:16px"}
 LISTE.filter(m=>m.matiere==="Lecture").forEach(m=>m.jeux.forEach(x=>{const a=el("a","📚 "+x.nom,"lien",app);a.href=x.fichier;a.style.cssText="background:"+m.couleur+";font-size:22px;padding:22px 16px;margin-bottom:16px"}));
-LISTE.filter(m=>m.matiere!=="Lecture").forEach(m=>{
-  const bloc=el("section","","bloc",app);bloc.style.background=m.couleur;
-  el("h2",m.matiere,"",bloc);
-  [["📖 Leçons",m.lecons],["🎮 Jeux",m.jeux]].forEach(([titre,l])=>{
+const ICONES={"Géographie": "<svg viewBox=\"0 0 100 100\" width=\"64\" height=\"64\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"#5aa9e6\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/><path d=\"M28 22c14-4 26 4 18 14s-22 4-20 18-14 6-14-4 4-22 16-28ZM60 50c12-6 28 0 24 12s-14 24-22 18 2-12-6-18 0-10 4-12Z\" fill=\"#6cc070\"/></svg>", "Orthographe": "<svg viewBox=\"0 0 100 100\" width=\"64\" height=\"64\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M20 80l6-24 40-40 18 18-40 40Z\" fill=\"#ffd84d\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/><path d=\"M26 56l18 18M20 80l12-3\" stroke=\"#1f2540\" stroke-width=\"4\" fill=\"none\"/></svg>", "Maths": "<svg viewBox=\"0 0 100 100\" width=\"64\" height=\"64\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14 14h72v72H14Z\" fill=\"#9d7bea\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/><path d=\"M28 34h20M38 24v20M58 34h18M30 58l16 16M46 58L30 74M58 62h18M58 74h18\" stroke=\"#fff\" stroke-width=\"6\" fill=\"none\"/></svg>", "Anglais": "<svg viewBox=\"0 0 100 100\" width=\"64\" height=\"64\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M10 18h80v52H48L28 88l4-18H10Z\" fill=\"#ff8a65\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/><text x=\"50\" y=\"57\" font-size=\"34\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"sans-serif\" fill=\"#fff\">Hi!</text></svg>", "Histoire": "<svg viewBox=\"0 0 100 100\" width=\"64\" height=\"64\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M12 88V30h8v10h8V30h10v24h24V30h10v10h8V30h8v58Z\" fill=\"#e9b44c\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/><path d=\"M40 88V74a10 10 0 0 1 20 0v14Z\" fill=\"#1f2540\"/></svg>", "Grammaire": "<svg viewBox=\"0 0 100 100\" width=\"64\" height=\"64\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 26C38 16 22 16 10 22v60c12-6 28-4 40 6c12-10 28-12 40-6V22c-12-6-28-6-40 4Z\" fill=\"#6aa9f0\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/><path d=\"M50 28v58M20 38h18M20 52h18M62 38h18M62 52h18\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\"/></svg>", "Conjugaison": "<svg viewBox=\"0 0 100 100\" width=\"64\" height=\"64\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 10a40 40 0 1 1-.1 0Z\" fill=\"#4fc3b5\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/><path d=\"M50 28v22l16 10\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\"/></svg>"};
+const matieres=LISTE.filter(m=>m.matiere!=="Lecture"),zone=el("div","","",app);
+function affiche(){
+  zone.textContent="";scrollTo(0,0);
+  const choix=matieres.find(m=>location.hash==="#"+encodeURIComponent(m.matiere));
+  [...app.children].forEach(e=>{if(e!==zone&&e.tagName!=="H1")e.style.display=choix?"none":""});
+  if(!choix){
+    const g=el("div","","tuiles",zone);
+    const ag=el("a","","tuile",g);ag.href="agenda.html";ag.style.background="#dcc3e3";ag.innerHTML="<svg viewBox=\"0 0 100 100\" width=\"64\" height=\"64\" aria-hidden=\"true\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 8l12 27 30 3-23 20 7 30-26-15-26 15 7-30L8 38l30-3Z\" fill=\"#ffd84d\" stroke=\"#fff\" stroke-width=\"9\" paint-order=\"stroke\"/></svg>"+"<span>Mon agenda</span>";
+    matieres.forEach(m=>{const a=el("a","","tuile",g);a.href="#"+encodeURIComponent(m.matiere);a.style.background=m.couleur;a.innerHTML=ICONES[m.matiere]||"";el("span",m.matiere,"",a)});
+    return;
+  }
+  el("a","← Toutes les matières","lien",zone).href="#";
+  const bloc=el("section","","bloc",zone);bloc.style.background=choix.couleur;bloc.style.marginTop="12px";
+  el("h2",choix.matiere,"",bloc);
+  if(!(choix.lecons||[]).length&&!(choix.jeux||[]).length)el("div","Bientôt ici 🌱","card centre",bloc);
+  [["📖 Leçons",choix.lecons],["🎮 Jeux",choix.jeux]].forEach(([titre,l])=>{
     if(!l||!l.length)return;
     el("h3",titre,"",bloc);
     l.forEach(x=>{el("a",x.nom,"lien",bloc).href=x.fichier});
   });
-});
+}
+addEventListener("hashchange",affiche);
 el("a","Espace parents","lien",app).href="parents.html";
+affiche();
 </script>
 <script src="installer.js"></script>
 </body>
