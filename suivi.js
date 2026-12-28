@@ -46,3 +46,15 @@ const Suivi=(()=>{
   }
   return {debut,bilan,envoyer,renvoyer,attente};
 })();
+
+// Bouton « retour » de la tablette : il remonte d'un écran au lieu de fermer l'appli.
+(()=>{
+  const arme=()=>{if(!(history.state&&history.state.garde))history.pushState({garde:1},"")};
+  addEventListener("click",e=>{if(e.isTrusted&&!e.target.closest("a"))arme()},true);
+  addEventListener("popstate",e=>{
+    if(e.state&&e.state.garde)return;
+    const menu=document.querySelector("#app .top button");
+    if(menu)menu.click();
+    else if(!/(\/|index\.html)$/.test(location.pathname))history.back();
+  });
+})();

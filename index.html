@@ -18,7 +18,8 @@
 const app=document.getElementById("app");
 function el(tag,txt,cls,parent){const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;parent.appendChild(e);return e}
 {const b=Suivi.bilan(),a=el("a","🏰 Mon château : "+b.pierres+" pierre(s) · 🔥 "+b.serie+" jour(s)","lien",app);a.href="mon-chateau.html";a.style.cssText="background:#ffe08a;margin-bottom:16px"}
-LISTE.forEach(m=>{
+LISTE.filter(m=>m.matiere==="Lecture").forEach(m=>m.jeux.forEach(x=>{const a=el("a","📚 "+x.nom,"lien",app);a.href=x.fichier;a.style.cssText="background:"+m.couleur+";font-size:22px;padding:22px 16px;margin-bottom:16px"}));
+LISTE.filter(m=>m.matiere!=="Lecture").forEach(m=>{
   const bloc=el("section","","bloc",app);bloc.style.background=m.couleur;
   el("h2",m.matiere,"",bloc);
   [["📖 Leçons",m.lecons],["🎮 Jeux",m.jeux]].forEach(([titre,l])=>{

@@ -10,6 +10,8 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <meta name="theme-color" content="#1f2540">
 <style>
+.mini{padding:10px 6px}.vignettes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:8px}
+.vignettes span{background:#fff;border-radius:10px;padding:2px}.vignettes svg{display:block;margin:auto;width:52px;height:52px}
 .carte{border-radius:24px;padding:14px;margin:12px 0;cursor:pointer;min-height:420px;animation:tourne .3s ease-out}
 .dessins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dessin{background:#fff;border-radius:16px;padding:8px 4px;text-align:center;position:relative;font-size:17px}
@@ -49,19 +51,23 @@ const lis=()=>{try{return JSON.parse(localStorage.getItem("expose-photos"))||[]}
 const sons={};let micro=null,tour=0;
 function quitte(){tour++;if(micro){const m=micro;micro=null;m.stop()}if(window.speechSynthesis)speechSynthesis.cancel()}
 
-function menu(){
-  quitte();accueil("Mon exposé");el("div",LIVRE,"card centre");
-  const col=el("div",null,"col");
-  let jeu=null;
-  el("button","🃏 Mes cartes","next",col).onclick=()=>{jeu=Suivi.debut("Exposé · cartes",CARTES.length);carte(0,false,jeu,new Set(),new Set())};
-  el("button","❓ Le quizz","next",col).onclick=quiz;
-  el("button","📷 Mes photos du livre","",col).onclick=()=>photos();
+const jeu=Suivi.debut("Exposé · cartes",CARTES.length),vues=new Set(),dites=new Set();
+function menu(message){
+  quitte();accueil("Mon exposé");el("div",LIVRE+" · "+dites.size+" carte(s) sur 4 sans regarder","card centre");
+  const g=el("div",null,"grille");
+  CARTES.forEach((c,n)=>{
+    const b=el("button",null,"mini",g);b.style.background=c.c;b.onclick=()=>carte(n,false);
+    el("span",(n+1)+" · "+c.t+(dites.has(n)?" ✓":""),"",b);
+    const d=el("span",null,"vignettes",b);c.img.forEach(([svg])=>el("span",null,"",d).innerHTML=svg);
+  });
+  el("button","❓ Le quizz","next").onclick=quiz;
+  photos(message);
 }
 
-function carte(n,dos,jeu,vues,dites){
-  quitte();const c=CARTES[n],moi=tour;tete(menu,(n+1)+" / "+CARTES.length+"  ·  "+dites.size+" sans regarder");
+function carte(n,dos){
+  quitte();const c=CARTES[n],moi=tour;tete(()=>menu(),(n+1)+" / "+CARTES.length+"  ·  "+dites.size+" sans regarder");
   if(dos)vues.add(n);
-  const retourne=()=>carte(n,!dos,jeu,vues,dites);
+  const retourne=()=>carte(n,!dos);
   const z=el("div",null,"carte");z.style.background=c.c;z.onclick=retourne;
   el("h2",c.t,"",z);
   if(dos)c.txt.forEach(p=>el("div",null,"phrase",z).innerHTML=p);
@@ -95,29 +101,29 @@ function carte(n,dos,jeu,vues,dites){
   }
   const ok=el("button",dites.has(n)?"✓ Dit sans regarder":vues.has(n)?"Tu as regardé : réessaie plus tard":"✅ Je l'ai dit sans regarder","next",col);
   ok.disabled=dites.has(n)||vues.has(n);
-  ok.onclick=()=>{dites.add(n);jeu.note(true,c.t);carte(n,dos,jeu,vues,dites)};
+  ok.onclick=()=>{dites.add(n);jeu.note(true,c.t);carte(n,dos)};
   const nav=el("div",null,"grille",col);
-  const av=el("button","← Avant","",nav);av.disabled=!n;av.onclick=()=>carte(n-1,false,jeu,vues,dites);
-  el("button",n+1<CARTES.length?"Après →":"Terminer","",nav).onclick=()=>n+1<CARTES.length?carte(n+1,false,jeu,vues,dites):menu();
+  const av=el("button","← Avant","",nav);av.disabled=!n;av.onclick=()=>carte(n-1,false);
+  el("button",n+1<CARTES.length?"Après →":"Terminer","",nav).onclick=()=>n+1<CARTES.length?carte(n+1,false):menu();
 }
 
 function quiz(){
   quitte();const qs=mix(QUIZ),jeu=Suivi.debut("Exposé · quizz",qs.length);let n=0,score=0;
   const pose=()=>{
-    const [q,a,autres]=qs[n];tete(menu,(n+1)+" / "+qs.length+"  ·  "+score+" juste(s)");
+    const [q,a,autres]=qs[n];tete(()=>menu(),(n+1)+" / "+qs.length+"  ·  "+score+" juste(s)");
     el("div",q,"card centre");const col=el("div",null,"col");
     mix([a,...autres]).forEach(o=>{const b=el("button",o,"",col);b.onclick=()=>{
       [...col.children].forEach(x=>{x.disabled=true;if(x.textContent===a)x.classList.add("ok")});
       const juste=o===a;if(juste)score++;else b.classList.add("ko");
       jeu.note(juste,q,o);
-      retourJuste(juste,"Réponse : "+a+".",n+1===qs.length,()=>{n++;n<qs.length?pose():bilanFin(score,qs.length,quiz,menu)});
+      retourJuste(juste,"Réponse : "+a+".",n+1===qs.length,()=>{n++;n<qs.length?pose():bilanFin(score,qs.length,quiz,()=>menu())});
     }});
   };
   pose();
 }
 
 function photos(message){
-  quitte();tete(menu,"Mes photos");
+  el("h2","Mes photos du livre");
   el("div","Les photos restent sur cette tablette. La première s'affiche sur la carte 1.","card");
   if(message)el("div",message,"fb ko");
   const p=lis(),pose=v=>{try{localStorage.setItem("expose-photos",JSON.stringify(v));return true}catch(e){return false}};
@@ -133,9 +139,9 @@ function photos(message){
         const r=Math.min(1,900/Math.max(img.width,img.height)),cv=document.createElement("canvas");
         cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);
         cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
-        photos(pose(lis().concat(cv.toDataURL("image/jpeg",.75)))?"":"Plus de place : enlève une photo.");
+        menu(pose(lis().concat(cv.toDataURL("image/jpeg",.75)))?"":"Plus de place : enlève une photo.");
       };
-      img.onerror=()=>photos("Cette photo ne s'ouvre pas.");
+      img.onerror=()=>menu("Cette photo ne s'ouvre pas.");
       img.src=url;
     };
   }
